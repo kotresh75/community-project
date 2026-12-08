@@ -72,12 +72,35 @@ CREATE TABLE IF NOT EXISTS community_notices (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS citizen_surveys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ward_name TEXT NOT NULL,
+    primary_cooking_fuel TEXT NOT NULL,
+    rooftop_solar_status TEXT NOT NULL,
+    wet_waste_segregation TEXT NOT NULL,
+    monthly_bill_inr REAL NOT NULL DEFAULT 0,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS grid_outages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ward_name TEXT NOT NULL,
+    duration_minutes INTEGER NOT NULL,
+    voltage_issue TEXT NOT NULL,
+    backup_used TEXT NOT NULL,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
 CREATE INDEX IF NOT EXISTS idx_checklist_user ON checklist_progress(user_id);
 CREATE INDEX IF NOT EXISTS idx_pledges_user ON pledges(user_id);
 CREATE INDEX IF NOT EXISTS idx_drives_date ON community_drives(drive_date);
 CREATE INDEX IF NOT EXISTS idx_drives_status ON community_drives(status);
 CREATE INDEX IF NOT EXISTS idx_notices_created ON community_notices(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_surveys_created ON citizen_surveys(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_outages_created ON grid_outages(created_at DESC);
 """
 
 def get_db(db_path=None):

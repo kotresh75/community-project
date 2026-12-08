@@ -6,7 +6,7 @@
 [![SDG 11](https://img.shields.io/badge/UN%20SDG-11%20Sustainable%20Cities-yellow.svg)](https://sdgs.un.org/goals/goal11)
 [![SDG 15](https://img.shields.io/badge/UN%20SDG-15%20Life%20on%20Land-green.svg)](https://sdgs.un.org/goals/goal15)
 [![Build Status](https://img.shields.io/badge/Frontend-Vite%20%2B%20React-61DAFB.svg)](frontend/)
-[![Backend](https://img.shields.io/badge/Backend-Python%20Threading%20HTTP-3776AB.svg)](app/server.py)
+[![Backend](https://img.shields.io/badge/Backend-FastAPI%20%2B%20Uvicorn-009688.svg)](backend/main.py)
 [![Database](https://img.shields.io/badge/Database-SQLite%20(Normalized)-003B57.svg)](backend/database.py)
 [![Tests](https://img.shields.io/badge/Verification%20Suite-10%2F10%20Passing%20(100%25)-success.svg)](backend/tests/test_api.py)
 
@@ -55,7 +55,7 @@ graph TD
     end
 
     subgraph Server ["Application Server Tier (Python 3.10+)"]
-        HTTPD["app/server.py (ThreadingHTTPServer :8000)"]
+        HTTPD["backend/main.py (FastAPI + Uvicorn :8000)"]
         Router["backend/router.py (REST API Router)"]
         Auth["backend/security.py (PBKDF2 + HMAC-SHA256 JWT)"]
         AI["backend/ai_advisor.py (Groq LLM Client + Repetition Filter)"]
@@ -213,14 +213,18 @@ cp .env.example .env
 echo 'GROQ_API_KEY="your_groq_api_key_here"' >> .env
 ```
 
-### 2. Frontend Build
+### 2. Backend & Frontend Setup
 ```bash
+# 1. Create virtual environment & install FastAPI dependencies
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+
+# 2. Install Frontend dependencies & verify build
 cd frontend
 npm install
 npm run build
 cd ..
 ```
-*The compiled assets will be bundled into `app/static/` (`index.html`, JavaScript, and CSS bundle).*
 
 ### 3. Run Automated Verification Tests
 ```bash
@@ -228,21 +232,24 @@ PYTHONPATH=. python3 backend/tests/test_api.py
 ```
 *Runs all 10 automated backend tests covering auth, encryption, database integrity, calculators, and RBAC.*
 
-### 4. Start Server
+### 4. Start Both Servers (Separate Backend & Frontend)
 ```bash
-python3 app/server.py
+# Terminal 1: FastAPI Backend (port 8000)
+.venv/bin/uvicorn backend.main:app --reload --port 8000
+
+# Terminal 2: React Vite Frontend (port 5173, proxies /api -> 8000)
+cd frontend && npm run dev
 ```
-Open your browser and navigate to: **`http://localhost:8000`**
+Open your browser and navigate to: **`http://localhost:5173`**
 
 ---
 
 ## Directory Structure
 
 ```
-├── app/
-│   ├── server.py                 # Multi-threaded HTTP server & static file host (port 8000)
-│   └── static/                   # Compiled production frontend bundle
 ├── backend/
+│   ├── main.py                   # FastAPI ASGI entrypoint & CORS/lifespan setup (port 8000)
+│   ├── open_apis.py              # Zero-key Open-Meteo, NASA POWER & World Bank API integrations
 │   ├── ai_advisor.py             # Groq LLM integration & Indic speech loop suppressor
 │   ├── database.py               # SQLite schema setup, migrations, and CRUD handlers
 │   ├── router.py                 # REST API router & endpoint handlers

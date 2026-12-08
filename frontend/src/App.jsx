@@ -11,14 +11,66 @@ import EstimatorView from './pages/EstimatorView';
 import PracticesView from './pages/PracticesView';
 import CommunityView from './pages/CommunityView';
 import SchemesView from './pages/SchemesView';
-import ComingSoonView from './pages/ComingSoonView';
+import SolarAuditView from './pages/SolarAuditView';
+import WardMapView from './pages/WardMapView';
+import BiogasHubView from './pages/BiogasHubView';
+import VendorsView from './pages/VendorsView';
+import ArticlesView from './pages/ArticlesView';
+import SurveyView from './pages/SurveyView';
+import CertificateView from './pages/CertificateView';
+import RecyclingView from './pages/RecyclingView';
+import GridHealthView from './pages/GridHealthView';
+import DashboardView from './pages/DashboardView';
 
 import { getTranslation } from './i18n/languages';
 
+const VALID_VIEWS = new Set([
+  'home',
+  'estimator',
+  'schemes',
+  'practices',
+  'community',
+  'solar-audit',
+  'wards',
+  'biogas-hub',
+  'dashboard',
+  'vendors',
+  'articles',
+  'survey',
+  'certificate',
+  'recycling',
+  'grid-health'
+]);
+
+const getInitialView = () => {
+  const hash = window.location.hash.replace(/^#/, '').trim();
+  return VALID_VIEWS.has(hash) ? hash : 'home';
+};
+
 export default function App() {
   const [lang, setLang] = useState('en');
-  const [currentView, setCurrentView] = useState('home'); // home | estimator | practices | community
+  const [currentView, setCurrentView] = useState(getInitialView);
   const [showVoiceModal, setShowVoiceModal] = useState(false);
+
+  const navigateTo = (view) => {
+    const target = VALID_VIEWS.has(view) ? view : 'home';
+    setCurrentView(target);
+    if (window.location.hash !== `#${target}`) {
+      window.location.hash = target;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const hash = window.location.hash.replace(/^#/, '').trim();
+      if (VALID_VIEWS.has(hash)) {
+        setCurrentView(hash);
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
   const [impactSummary, setImpactSummary] = useState({
     total_members: 0,
     habits_adopted: 0,
@@ -189,31 +241,34 @@ export default function App() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: '#F8FAFC' }}>
-      {/* Top Header */}
-      <Header
-        user={user}
-        onLogout={handleLogout}
-        onOpenAuth={() => setShowAuthModal(true)}
-        lang={lang}
-        onLangChange={setLang}
-        t={t}
-      />
+      {/* Unified Sticky Masthead (Header + Navbar never overlap) */}
+      <div style={{ position: 'sticky', top: 0, zIndex: 50 }}>
+        <Header
+          user={user}
+          onLogout={handleLogout}
+          onOpenAuth={() => setShowAuthModal(true)}
+          lang={lang}
+          onLangChange={setLang}
+          t={t}
+        />
 
-      {/* Main Navigation */}
-      <Navbar
-        currentView={currentView}
-        onViewChange={setCurrentView}
-        t={t}
-      />
+        <Navbar
+          currentView={currentView}
+          onViewChange={navigateTo}
+          t={t}
+        />
+      </div>
 
-      {/* Page Content Body */}
-      <main style={{ flex: 1, maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '28px 24px' }}>
-        {/* Live Community Impact Strip */}
-        <ImpactStrip summary={impactSummary} t={t} />
+      {/* Page Content Body (Full Device Width) */}
+      <main className="app-main">
+        {/* Live Community Impact Strip (Shown on tool/community pages; Home integrates live metrics cleanly in Hero) */}
+        {currentView !== 'home' && (
+          <ImpactStrip summary={impactSummary} t={t} />
+        )}
 
         {/* View Routing */}
         {currentView === 'home' && (
-          <HomeView t={t} onNavigate={setCurrentView} />
+          <HomeView t={t} onNavigate={navigateTo} summary={impactSummary} />
         )}
 
         {currentView === 'estimator' && (
@@ -248,23 +303,25 @@ export default function App() {
           <SchemesView t={t} lang={lang} />
         )}
 
-        {/* Planned Stage 5 & SEE Modules (Coming Soon) */}
-        {[
-          'solar-audit',
-          'wards',
-          'biogas-hub',
-          'dashboard',
-          'vendors',
-          'articles',
-          'survey',
-          'certificate',
-          'recycling',
-          'grid-health'
-        ].includes(currentView) && (
-          <ComingSoonView
-            currentView={currentView}
-            onNavigate={setCurrentView}
+        {currentView === 'solar-audit' && <SolarAuditView onNavigate={navigateTo} />}
+        {currentView === 'wards' && <WardMapView drives={drives} onNavigate={navigateTo} />}
+        {currentView === 'biogas-hub' && <BiogasHubView onNavigate={navigateTo} />}
+        {currentView === 'vendors' && <VendorsView />}
+        {currentView === 'articles' && <ArticlesView />}
+        {currentView === 'survey' && <SurveyView />}
+        {currentView === 'certificate' && (
+          <CertificateView
+            user={user}
+            completedPractices={completedPractices}
+            pledges={pledges}
+            onOpenAuth={() => setShowAuthModal(true)}
+            onNavigate={navigateTo}
           />
+        )}
+        {currentView === 'recycling' && <RecyclingView />}
+        {currentView === 'grid-health' && <GridHealthView />}
+        {currentView === 'dashboard' && (
+          <DashboardView summary={impactSummary} drives={drives} notices={notices} />
         )}
       </main>
 

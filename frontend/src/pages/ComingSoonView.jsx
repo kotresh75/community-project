@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import {
   Sparkles,
   Landmark,
@@ -20,6 +22,24 @@ import {
 } from 'lucide-react';
 
 export default function ComingSoonView({ currentView, onNavigate }) {
+  const pageRef = useRef(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.soon-reveal', {
+          opacity: 0,
+          y: 12,
+          duration: 0.35,
+          stagger: 0.06,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity'
+        });
+      });
+    },
+    { dependencies: [currentView], scope: pageRef }
+  );
   const pageConfigs = {
     schemes: {
       title: "Government Schemes & Green Subsidies Directory",
@@ -203,28 +223,16 @@ export default function ComingSoonView({ currentView, onNavigate }) {
   const Icon = config.icon;
 
   return (
-    <div style={{ maxWidth: '960px', margin: '0 auto' }}>
+    <div ref={pageRef} style={{ width: '100%' }}>
       {/* Hero Banner */}
-      <div style={{
+      <div className="soon-reveal" style={{
         background: 'linear-gradient(135deg, #0B2545 0%, #134074 100%)',
         color: '#FFFFFF',
         borderRadius: '16px',
-        padding: '36px 32px',
-        marginBottom: '28px',
-        boxShadow: '0 15px 30px -10px rgba(11, 37, 69, 0.25)',
-        position: 'relative',
-        overflow: 'hidden'
+        padding: '32px',
+        marginBottom: '24px',
+        boxShadow: '0 15px 30px -10px rgba(11, 37, 69, 0.25)'
       }}>
-        <div style={{
-          position: 'absolute',
-          top: '-40px',
-          right: '-40px',
-          width: '200px',
-          height: '200px',
-          borderRadius: '50%',
-          background: 'rgba(255, 255, 255, 0.05)',
-          pointerEvents: 'none'
-        }} />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px', flexWrap: 'wrap' }}>
           <span style={{

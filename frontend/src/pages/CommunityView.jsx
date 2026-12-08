@@ -1,8 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import { Users, Calendar, MapPin, Clock, Plus, Bell, Megaphone, Check } from 'lucide-react';
 
+gsap.registerPlugin(useGSAP);
+
 export default function CommunityView({ user, drives, onJoinDrive, notices, onAddDrive, onAddNotice, t }) {
+  const pageRef = useRef(null);
   const [showDriveModal, setShowDriveModal] = useState(false);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.comm-reveal', {
+          opacity: 0,
+          y: 12,
+          duration: 0.35,
+          stagger: 0.06,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity'
+        });
+      });
+    },
+    { scope: pageRef }
+  );
   const [driveForm, setDriveForm] = useState({
     title: '',
     description: '',
@@ -35,52 +57,44 @@ export default function CommunityView({ user, drives, onJoinDrive, notices, onAd
   };
 
   return (
-    <div style={{ maxWidth: '960px', margin: '0 auto' }}>
-      {/* Title */}
-      <div style={{ marginBottom: '28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+    <div ref={pageRef} style={{ width: '100%' }}>
+      {/* Clean Editorial Header */}
+      <header className="comm-reveal" style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-            <div style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: '8px',
-              backgroundColor: '#EFF6FF',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <Users size={20} color="#2563EB" />
-            </div>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-              {t('nav_community')}
-            </h2>
-          </div>
-          <p style={{ fontSize: '0.95rem', color: '#64748B', margin: 0 }}>
+          <span style={{ display: 'inline-block', fontSize: '0.78rem', fontWeight: 700, color: '#1D4ED8', marginBottom: '4px' }}>
+            Neighborhood Action &amp; Notices
+          </span>
+          <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', fontWeight: 800, color: '#0F172A', margin: '0 0 6px 0', lineHeight: 1.15 }}>
+            {t('nav_community')}
+          </h1>
+          <p style={{ fontSize: '0.95rem', color: '#475569', margin: 0, maxWidth: '65ch' }}>
             Join local clean energy inspection drives and review official announcements.
           </p>
         </div>
 
         {isCoordinator && (
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <button
+              type="button"
               onClick={() => setShowDriveModal(true)}
-              className="btn-primary hover-lift"
-              style={{ padding: '8px 16px', fontSize: '0.88rem' }}
+              className="btn-primary hover-lift focus-ring touch-target"
+              style={{ padding: '10px 16px', fontSize: '0.88rem' }}
             >
-              <Plus size={16} />
+              <Plus size={16} aria-hidden="true" />
               <span>Schedule Drive</span>
             </button>
             <button
+              type="button"
               onClick={() => setShowNoticeModal(true)}
-              className="btn-green hover-lift"
-              style={{ padding: '8px 16px', fontSize: '0.88rem' }}
+              className="btn-green hover-lift focus-ring touch-target"
+              style={{ padding: '10px 16px', fontSize: '0.88rem' }}
             >
-              <Plus size={16} />
+              <Plus size={16} aria-hidden="true" />
               <span>Post Notice</span>
             </button>
           </div>
         )}
-      </div>
+      </header>
 
       {/* Drives Section */}
       <div style={{ marginBottom: '40px' }}>

@@ -11,6 +11,12 @@ from datetime import datetime
 from backend.database import get_db, init_db
 from backend.security import hash_password, verify_password, create_jwt_token, verify_jwt_token
 from backend.ai_advisor import query_ai_advisor
+from backend.open_apis import (
+    get_open_meteo_solar_and_air,
+    get_world_bank_india_sdg,
+    get_nasa_power_solar,
+    geocode_ward,
+)
 
 VALID_PRACTICE_KEYS = {
     "solar_rooftop_audit",
@@ -59,6 +65,25 @@ def handle_api_request(method: str, path: str, query: dict, body: dict, headers:
     # --- Health Check ---
     if method == "GET" and path == "/api/health":
         return 200, {"status": "ok", "timestamp": datetime.utcnow().isoformat(), "database": "connected"}
+
+    # --- Open APIs (Open-Meteo, World Bank, OGD India) ---
+    if method == "GET" and path == "/api/open/solar-and-air":
+        city_param = query.get("city", ["Bengaluru"])
+        city = city_param[0] if isinstance(city_param, list) and city_param else "Bengaluru"
+        return get_open_meteo_solar_and_air(city)
+
+    if method == "GET" and path == "/api/open/india-sdg-stats":
+        return get_world_bank_india_sdg()
+
+    if method == "GET" and path == "/api/open/nasa-solar":
+        city_param = query.get("city", ["Bengaluru"])
+        city = city_param[0] if isinstance(city_param, list) and city_param else "Bengaluru"
+        return get_nasa_power_solar(city)
+
+    if method == "GET" and path == "/api/open/geocode":
+        q_param = query.get("q", [""])
+        q_text = q_param[0] if isinstance(q_param, list) and q_param else ""
+        return geocode_ward(q_text)
 
     # --- Auth: Register ---
     if method == "POST" and path == "/api/auth/register":
@@ -424,6 +449,71 @@ def handle_api_request(method: str, path: str, query: dict, body: dict, headers:
             conn.commit()
             conn.close()
             return 201, {"id": notice_id, "title": title}
+
+    # --- Citizen Field Surveys ---
+    if path == "/api/community/surveys":
+        if method == "GET":
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM citizen_surveys ORDER BY created_at DESC LIMIT 50")
+            rows = [dict(r) for r in cur.fetchall()]
+            conn.close()
+            return 200, {"surveys": rows}
+
+        if method == "POST":
+            ward_name = body.get("ward_name", "").strip()
+            fuel = body.get("primary_cooking_fuel", "").strip()
+            solar = body.get("rooftop_solar_status", "").strip()
+            waste = body.get("wet_waste_segregation", "").strip()
+            bill = float(body.get("monthly_bill_inr") or 0)
+            notes = body.get("notes", "").strip()
+            if not ward_name or not fuel or not solar or not waste:
+                return 422, {"detail": "Ward name, cooking fuel, solar status, and waste segregation are required"}
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute(
+                """
+                INSERT INTO citizen_surveys (ward_name, primary_cooking_fuel, rooftop_solar_status, wet_waste_segregation, monthly_bill_inr, notes)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (ward_name, fuel, solar, waste, bill, notes),
+            )
+            sid = cur.lastrowid
+            conn.commit()
+            conn.close()
+            return 201, {"id": sid, "ward_name": ward_name}
+
+    # --- Ward Grid Outage & Voltage Log ---
+    if path == "/api/community/outages":
+        if method == "GET":
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM grid_outages ORDER BY created_at DESC LIMIT 50")
+            rows = [dict(r) for r in cur.fetchall()]
+            conn.close()
+            return 200, {"outages": rows}
+
+        if method == "POST":
+            ward_name = body.get("ward_name", "").strip()
+            duration = int(body.get("duration_minutes") or 0)
+            voltage = body.get("voltage_issue", "None").strip()
+            backup = body.get("backup_used", "None").strip()
+            notes = body.get("notes", "").strip()
+            if not ward_name or duration <= 0:
+                return 422, {"detail": "Ward name and positive outage duration (minutes) are required"}
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute(
+                """
+                INSERT INTO grid_outages (ward_name, duration_minutes, voltage_issue, backup_used, notes)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (ward_name, duration, voltage, backup, notes),
+            )
+            oid = cur.lastrowid
+            conn.commit()
+            conn.close()
+            return 201, {"id": oid, "ward_name": ward_name}
 
     return 404, {"detail": f"Route {method} {path} not found"}
 

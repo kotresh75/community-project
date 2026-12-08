@@ -145,3 +145,146 @@ input, select, textarea {
   width: 0;
   height: 0;
 }
+
+/* Accessible Focus Ring (WCAG 2.1 AA) */
+.focus-ring:focus-visible {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+}
+
+/* Mobile-First Responsive Energy Hub Layout */
+.energy-hub-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  padding: 16px;
+}
+
+@media (min-width: 768px) {
+  .energy-hub-grid {
+    padding: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .energy-hub-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: 32px;
+  }
+}
+
+.energy-hub-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid #E2E8F0;
+  background-color: #FFFFFF;
+}
+
+@media (min-width: 640px) {
+  .energy-hub-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+  }
+}
+
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Mobile-First Full-Width Responsive Shell */
+.app-main {
+  flex: 1;
+  width: 100%;
+  padding: 20px 16px;
+}
+
+@media (min-width: 768px) {
+  .app-main {
+    padding: 24px 28px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .app-main {
+    padding: 28px 40px;
+  }
+}
+
+.header-inner {
+  width: 100%;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.navbar-inner {
+  width: 100%;
+  padding: 0 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .header-inner {
+    padding: 12px 28px;
+    gap: 16px;
+  }
+  .navbar-inner {
+    padding: 0 28px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .header-inner {
+    padding: 12px 40px;
+  }
+  .navbar-inner {
+    padding: 0 40px;
+  }
+}
+
+.header-subtitle {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .header-subtitle {
+    display: inline-block;
+    padding-left: 12px;
+    border-left: 1px solid #CBD5E1;
+    font-size: 0.85rem;
+    color: #475569;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 42vw;
+  }
+}
+
+.header-lang-full {
+  display: none;
+}
+
+.header-lang-short {
+  display: inline;
+}
+
+@media (min-width: 640px) {
+  .header-lang-full {
+    display: inline;
+  }
+  .header-lang-short {
+    display: none;
+  }
+}

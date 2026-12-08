@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import {
   Landmark,
   Sun,
@@ -21,8 +23,26 @@ import {
 import { getSchemeText } from '../i18n/schemesI18n';
 
 export default function SchemesView({ t, lang = 'en' }) {
+  const pageRef = useRef(null);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [activeFaq, setActiveFaq] = useState(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.schemes-reveal', {
+          opacity: 0,
+          y: 12,
+          duration: 0.35,
+          stagger: 0.06,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity'
+        });
+      });
+    },
+    { scope: pageRef }
+  );
 
   const st = (key) => getSchemeText(lang, key);
 
@@ -219,14 +239,14 @@ export default function SchemesView({ t, lang = 'en' }) {
   const docPercent = Math.round((docCount / 5) * 100);
 
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
+    <div ref={pageRef} style={{ width: '100%' }}>
       {/* Page Header */}
-      <div style={{
+      <div className="schemes-reveal" style={{
         background: 'linear-gradient(135deg, #0B2545 0%, #134074 100%)',
         color: '#FFFFFF',
         borderRadius: '16px',
-        padding: '36px 32px',
-        marginBottom: '28px',
+        padding: '32px',
+        marginBottom: '24px',
         boxShadow: '0 15px 30px -10px rgba(11, 37, 69, 0.25)',
         position: 'relative',
         overflow: 'hidden'
@@ -251,8 +271,8 @@ export default function SchemesView({ t, lang = 'en' }) {
 
           <span style={{
             fontSize: '0.78rem',
-            color: '#CBD5E1',
-            backgroundColor: 'rgba(255, 255, 255, 0.08)',
+            color: 'rgba(255, 255, 255, 0.85)',
+            backgroundColor: 'rgba(255, 255, 255, 0.1)',
             padding: '4px 10px',
             borderRadius: '20px'
           }}>
@@ -261,7 +281,7 @@ export default function SchemesView({ t, lang = 'en' }) {
         </div>
 
         <h1 style={{
-          fontSize: '2.1rem',
+          fontSize: 'clamp(1.75rem, 3vw, 2.25rem)',
           fontWeight: 800,
           margin: '0 0 10px 0',
           fontFamily: "'Space Grotesk', sans-serif",
@@ -271,17 +291,17 @@ export default function SchemesView({ t, lang = 'en' }) {
         </h1>
         <p style={{
           fontSize: '1.05rem',
-          color: '#CBD5E1',
+          color: 'rgba(255, 255, 255, 0.88)',
           margin: 0,
           lineHeight: 1.55,
-          maxWidth: '720px'
+          maxWidth: '65ch'
         }}>
           {st('subtitle')}
         </p>
       </div>
 
       {/* Interactive Subsidy Calculator */}
-      <div className="card-elevated" style={{ padding: '28px', marginBottom: '28px' }}>
+      <div className="card-elevated schemes-reveal" style={{ padding: '24px', marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px' }}>
           <div style={{
             width: '36px',
@@ -314,12 +334,13 @@ export default function SchemesView({ t, lang = 'en' }) {
             <select
               value={calcType}
               onChange={(e) => setCalcType(e.target.value)}
+              className="focus-ring touch-target"
               style={{
                 width: '100%',
                 padding: '10px 14px',
                 borderRadius: '8px',
                 border: '1px solid #CBD5E1',
-                fontSize: '0.94rem',
+                fontSize: '1rem',
                 backgroundColor: '#F8FAFC',
                 fontWeight: 600,
                 color: '#1E293B'

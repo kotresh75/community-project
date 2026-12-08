@@ -1,5 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import { CheckSquare, BookmarkPlus, Plus, ShieldCheck, Check, Sparkles } from 'lucide-react';
+
+gsap.registerPlugin(useGSAP);
 
 const PRACTICES = [
   { key: 'solar_rooftop_audit', title: 'Rooftop Solar Feasibility Assessment', cat: 'Solar', desc: 'Inspect shadow-free roof area, tilt angle, and sanctioned connected load with local BESCOM utility.' },
@@ -11,9 +15,27 @@ const PRACTICES = [
 ];
 
 export default function PracticesView({ user, completedPractices, onTogglePractice, pledges, onAddPledge, onOpenAuth, t }) {
+  const pageRef = useRef(null);
   const [newTitle, setNewTitle] = useState('');
   const [category, setCategory] = useState('solar');
   const [loading, setLoading] = useState(false);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.prac-reveal', {
+          opacity: 0,
+          y: 12,
+          duration: 0.35,
+          stagger: 0.05,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity'
+        });
+      });
+    },
+    { scope: pageRef }
+  );
 
   const handleSubmitPledge = async (e) => {
     e.preventDefault();
@@ -28,29 +50,19 @@ export default function PracticesView({ user, completedPractices, onTogglePracti
   const progressPercent = Math.round((completedCount / PRACTICES.length) * 100);
 
   return (
-    <div style={{ maxWidth: '960px', margin: '0 auto' }}>
-      {/* Title & Auth Banner */}
-      <div style={{ marginBottom: '28px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-          <div style={{
-            width: '36px',
-            height: '36px',
-            borderRadius: '8px',
-            backgroundColor: '#ECFDF5',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}>
-            <CheckSquare size={20} color="#059669" />
-          </div>
-          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-            {t('nav_practices')}
-          </h2>
-        </div>
-        <p style={{ fontSize: '0.95rem', color: '#64748B', margin: 0 }}>
+    <div ref={pageRef} style={{ width: '100%' }}>
+      {/* Clean Editorial Header */}
+      <header className="prac-reveal" style={{ marginBottom: '24px' }}>
+        <span style={{ display: 'inline-block', fontSize: '0.78rem', fontWeight: 700, color: '#047857', marginBottom: '4px' }}>
+          Household Transition Tracker
+        </span>
+        <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', fontWeight: 800, color: '#0F172A', margin: '0 0 6px 0', lineHeight: 1.15 }}>
+          {t('nav_practices')}
+        </h1>
+        <p style={{ fontSize: '0.95rem', color: '#475569', margin: 0, maxWidth: '65ch' }}>
           Commit to concrete clean energy practices and track your household's transition readiness.
         </p>
-      </div>
+      </header>
 
       {!user && (
         <div style={{
@@ -113,11 +125,15 @@ export default function PracticesView({ user, completedPractices, onTogglePracti
           {PRACTICES.map(p => {
             const isDone = !!completedPractices[p.key];
             return (
-              <div
+              <button
                 key={p.key}
+                type="button"
+                aria-pressed={isDone}
                 onClick={() => onTogglePractice(p.key)}
-                className="hover-lift"
+                className="hover-lift focus-ring touch-target prac-reveal"
                 style={{
+                  width: '100%',
+                  textAlign: 'left',
                   backgroundColor: isDone ? '#F0FDF4' : '#FFFFFF',
                   border: isDone ? '1px solid #86EFAC' : '1px solid #E2E8F0',
                   borderRadius: '12px',
@@ -169,7 +185,7 @@ export default function PracticesView({ user, completedPractices, onTogglePracti
                     {p.desc}
                   </p>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -202,20 +218,21 @@ export default function PracticesView({ user, completedPractices, onTogglePracti
                   padding: '10px 14px',
                   border: '1px solid #CBD5E1',
                   borderRadius: '8px',
-                  fontSize: '0.92rem',
-                  outline: 'none'
+                  fontSize: '1rem',
+                  minHeight: '44px'
                 }}
+                className="focus-ring"
               />
               <select
                 value={category}
                 onChange={e => setCategory(e.target.value)}
+                className="focus-ring touch-target"
                 style={{
                   padding: '10px 14px',
                   border: '1px solid #CBD5E1',
                   borderRadius: '8px',
-                  fontSize: '0.92rem',
-                  backgroundColor: '#FFFFFF',
-                  outline: 'none'
+                  fontSize: '1rem',
+                  backgroundColor: '#FFFFFF'
                 }}
               >
                 <option value="solar">Solar Energy</option>
