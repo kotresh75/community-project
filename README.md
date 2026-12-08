@@ -331,4 +331,5 @@ PYTHONPATH=. python3 backend/tests/test_api.py
 
 Developed as an academic societal project under **Visvesvaraya Technological University (VTU), Belagavi** for Course **1BCP308 (Community / Societal Project)**, Scheme 2025. 
 
-For academic inquiries or societal deployment partnerships, refer to the project documentation in [docs/](docs/) and [project review-2/](project%20review-2/).
+For academic inquiries or societal deployment partnerships, refer to the project documentation in [docs/](docs/) and [project review-2/](project%20review-2/)..
+
