@@ -15,18 +15,30 @@ The portal provides: (1) a physics-based household Impact Estimator and Biogas/B
 
 ## CHAPTER 1: INTRODUCTION
 
-### 1.1 Relevance of the Project
+### 1.1 Background and Motivation
 
-India’s decentralized clean-energy transition depends heavily on residential rooftop solar, clean cooking adoption, energy-efficient appliances, and organic waste circularity. While central and state agencies such as the Ministry of New and Renewable Energy (MNRE), KREDL, and BESCOM offer substantial subsidies and net-metering frameworks, last-mile citizens often face fragmented portals, technical jargon, and language barriers. C.R.E.A.M. directly addresses UN **SDG 7** (Affordable and Clean Energy), **SDG 11** (Sustainable Cities and Communities), and **SDG 15** (Life on Land) by uniting engineering calculators, official scheme guidance, live environmental telemetry, and ward-level community drives in a single inclusive platform.
+Rapid urbanization, rising residential electricity demand, and continued dependence on fossil-fuel-heavy grids and traditional biomass cooking pose interconnected energy, environmental, and public-health challenges across Indian cities and rural wards. Although India has launched major clean-energy initiatives—such as residential rooftop solar subsidies under **PM Surya Ghar**, agricultural solarization under **PM-KUSUM**, and wet-waste-to-biogas circularity under **GOBARdhan**—adoption at the household and neighborhood level often stalls due to an information and execution gap.
 
-### 1.2 Problem Statement
+Citizens frequently ask practical questions before committing to clean-energy upgrades: *How many kWh and rupees will switching old appliances save each month? What is the real solar irradiance in my city today? How much subsidy can my rooftop receive, and what documents do I need? Where can I join local ward drives or safely recycle spent inverter batteries?* Existing government and utility portals address isolated pieces of this journey, often in technical English, without connecting household-level engineering math to community action.
+
+**C.R.E.A.M. (Community Renewable Energy Awareness and Management Portal)** was motivated by the need for a single, citizen-centric, multilingual web platform that makes clean-energy transition measurable, accessible, and community-driven.
+
+### 1.2 Relevance of the Project
+
+C.R.E.A.M. directly aligns with three core **United Nations Sustainable Development Goals (SDGs)** and Karnataka’s decentralized renewable energy ecosystem (MNRE, KREDL, and state DISCOMs such as BESCOM):
+
+1. **UN SDG 7 — Affordable and Clean Energy**: Empowers households to evaluate appliance retrofits (LEDs, BLDC fans), rooftop solar PV feasibility, and Direct Benefit Transfer (DBT) subsidy eligibility using the official Central Electricity Authority (CEA) grid emission factor (`0.82 kg CO₂/kWh`).
+2. **UN SDG 11 — Sustainable Cities and Communities**: Supports urban and peri-urban wards with wet-waste biogas/compost estimation, OpenStreetMap-based ward drive discovery, citizen field surveys, and verified community awareness drives.
+3. **UN SDG 15 — Life on Land**: Promotes clean electric/biomass cooking transitions to curb fuelwood-driven deforestation and indoor smoke, alongside CPCB-aligned inverter battery buyback and e-waste recycling awareness to prevent heavy-metal soil and groundwater contamination.
+
+### 1.3 Problem Statement
 
 1. **Fragmented Citizen Information**: Subsidies (PM Surya Ghar, PM-KUSUM, GOBARdhan), DISCOM net-metering rules, and e-waste recycling guidelines are scattered across separate portals without unified, actionable workflows.
 2. **Lack of Quantified Household Impact**: Citizens struggle to translate appliance wattage changes, rooftop solar sizing, or daily wet-waste segregation into concrete monthly `kWh`, `₹` savings, and `kg CO₂` avoided.
 3. **Language and Accessibility Barriers**: Most energy portals operate primarily in English, excluding regional-language speakers across Karnataka and India.
 4. **Absence of Local Ward Coordination**: Communities lack a unified, non-dummy-data system to track household readiness checklists, log field surveys, organize awareness drives, and export verified metrics.
 
-### 1.3 Objectives
+### 1.4 Objectives
 
 - **Obj 1**: Build a decoupled full-stack web architecture (`React + Vite` frontend and `FastAPI + SQLite` backend) with zero hardcoded dummy metrics—all community counts and records derive directly from live SQLite queries.
 - **Obj 2**: Implement physics-based calculators for appliance retrofits, biogas/compost yield, and inverter battery buyback using verified CEA baseline factors (`0.82 kg CO₂/kWh`).
@@ -34,17 +46,17 @@ India’s decentralized clean-energy transition depends heavily on residential r
 - **Obj 4**: Provide full UI localization across 10 Indian languages (`en`, `kn`, `hi`, `ta`, `te`, `ml`, `mr`, `bn`, `gu`, `ur`) alongside an interactive Web Speech voice assistant.
 - **Obj 5**: Enforce JWT authentication and Role-Based Access Control (RBAC) separating citizen members from coordinators/admins, enabling user management, pledge verification, drive/notice moderation, and CSV exports.
 
-### 1.4 Methodology
+### 1.5 Scope and Methodology
 
-The project follows an iterative modular engineering workflow:
+The scope of C.R.E.A.M. spans citizen self-assessment tools, public open-data telemetry, multilingual awareness modules, and coordinator administration. The project follows an iterative modular engineering workflow:
 1. **Domain & Policy Synthesis**: Mapping CEA emission factors, MNRE Direct Benefit Transfer (DBT) subsidy slabs, and CPCB battery disposal rules into structured JSON/API models.
 2. **Backend-First Data Integrity**: Designing an 8-table normalized SQLite schema (`backend/database.py`) with strict input allowlists, PBKDF2-HMAC password hashing, and HMAC-SHA256 JWT tokens (`backend/security.py`).
 3. **Accessible Editorial Frontend**: Building responsive, high-contrast React views (`WCAG AA`, `44×44px` touch targets, `prefers-reduced-motion`-safe GSAP animations via `useGSAP` and `gsap.matchMedia()`).
 4. **Continuous Verification**: Validating API contracts via `backend/tests/test_api.py` and production bundling via `vite build` with `React.lazy` route-level code splitting.
 
-### 1.5 Chapter-Wise Summary
+### 1.6 Chapter-Wise Summary
 
-- **Chapter 1** introduces the societal relevance, problem statement, objectives, and methodology.
+- **Chapter 1** introduces the background, motivation, SDG relevance, problem statement, objectives, scope, and methodology.
 - **Chapter 2** reviews existing energy portals and identifies implementation gaps.
 - **Chapter 3** details system requirements, architecture, and the SQLite database schema.
 - **Chapter 4** explains module-wise implementation of backend APIs, frontend views, i18n, and open-data integrations.
