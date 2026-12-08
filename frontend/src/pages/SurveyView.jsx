@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { ClipboardList, Send } from 'lucide-react';
+import { ClipboardList, Send, Lock } from 'lucide-react';
 
 gsap.registerPlugin(useGSAP);
 
-export default function SurveyView() {
+export default function SurveyView({ user, token, onOpenAuth, t }) {
   const pageRef = useRef(null);
   const [surveys, setSurveys] = useState([]);
   const [submitting, setSubmitting] = useState(false);
@@ -53,7 +53,10 @@ export default function SurveyView() {
     try {
       const res = await fetch('/api/community/surveys', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token || localStorage.getItem('cream_token') || ''}`
+        },
         body: JSON.stringify(form)
       });
       if (res.ok) {
@@ -69,13 +72,13 @@ export default function SurveyView() {
     <div ref={pageRef} style={{ width: '100%' }}>
       <header className="surv-reveal" style={{ marginBottom: '24px' }}>
         <span style={{ display: 'inline-block', fontSize: '0.78rem', fontWeight: 700, color: '#0D9488', marginBottom: '4px' }}>
-          SQLite Persistent Field Data • Zero Dummy Records
+          {t ? t('surv_kicker') : 'SQLite Persistent Field Data • Zero Dummy Records'}
         </span>
         <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', fontWeight: 800, color: '#0F172A', margin: '0 0 6px 0' }}>
-          Citizen Field Survey
+          {t ? t('nav_survey') : 'Citizen Field Survey'}
         </h1>
         <p style={{ fontSize: '0.95rem', color: '#475569', margin: 0, maxWidth: '65ch' }}>
-          Record real household energy, clean cooking, and waste-segregation baselines across community wards.
+          {t ? t('surv_subtitle') : 'Record real household energy, clean cooking, and waste-segregation baselines across community wards.'}
         </p>
       </header>
 
@@ -84,6 +87,20 @@ export default function SurveyView() {
           <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#0F172A', margin: '0 0 16px 0' }}>
             Submit Household Survey
           </h2>
+          {!user ? (
+            <div style={{ padding: '18px', borderRadius: '12px', backgroundColor: '#FFFBEB', border: '1px solid #FDE68A' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, color: '#92400E', marginBottom: '6px' }}>
+                <Lock size={16} aria-hidden="true" />
+                <span>Signed-In Citizens Only</span>
+              </div>
+              <p style={{ margin: '0 0 14px 0', fontSize: '0.88rem', color: '#B45309', lineHeight: 1.5 }}>
+                Guests can view recorded ward surveys on the right. Sign in or create a citizen account to submit a new household survey.
+              </p>
+              <button type="button" onClick={() => onOpenAuth('login')} className="btn-primary focus-ring touch-target" style={{ padding: '8px 16px', fontSize: '0.86rem' }}>
+                Sign In / Create Account
+              </button>
+            </div>
+          ) : (
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div>
               <label htmlFor="s-ward" style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>
@@ -176,6 +193,7 @@ export default function SurveyView() {
               <span>{submitting ? 'Saving...' : 'Submit Survey to Database'}</span>
             </button>
           </form>
+          )}
         </section>
 
         <section style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '16px', padding: '24px' }}>

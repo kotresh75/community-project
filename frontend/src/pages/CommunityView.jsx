@@ -62,13 +62,13 @@ export default function CommunityView({ user, drives, onJoinDrive, notices, onAd
       <header className="comm-reveal" style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <span style={{ display: 'inline-block', fontSize: '0.78rem', fontWeight: 700, color: '#1D4ED8', marginBottom: '4px' }}>
-            Neighborhood Action &amp; Notices
+            {t('comm_kicker')}
           </span>
           <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', fontWeight: 800, color: '#0F172A', margin: '0 0 6px 0', lineHeight: 1.15 }}>
             {t('nav_community')}
           </h1>
           <p style={{ fontSize: '0.95rem', color: '#475569', margin: 0, maxWidth: '65ch' }}>
-            Join local clean energy inspection drives and review official announcements.
+            {t('comm_subtitle')}
           </p>
         </div>
 
@@ -81,7 +81,7 @@ export default function CommunityView({ user, drives, onJoinDrive, notices, onAd
               style={{ padding: '10px 16px', fontSize: '0.88rem' }}
             >
               <Plus size={16} aria-hidden="true" />
-              <span>Schedule Drive</span>
+              <span>{t('comm_btn_drive')}</span>
             </button>
             <button
               type="button"
@@ -90,7 +90,7 @@ export default function CommunityView({ user, drives, onJoinDrive, notices, onAd
               style={{ padding: '10px 16px', fontSize: '0.88rem' }}
             >
               <Plus size={16} aria-hidden="true" />
-              <span>Post Notice</span>
+              <span>{t('comm_btn_notice')}</span>
             </button>
           </div>
         )}

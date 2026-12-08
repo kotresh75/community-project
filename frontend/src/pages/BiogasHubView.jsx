@@ -5,7 +5,7 @@ import { Flame, ArrowRight } from 'lucide-react';
 
 gsap.registerPlugin(useGSAP);
 
-export default function BiogasHubView({ onNavigate }) {
+export default function BiogasHubView({ onNavigate, t }) {
   const pageRef = useRef(null);
   const [wetWasteKgDay, setWetWasteKgDay] = useState(25);
 
@@ -36,13 +36,13 @@ export default function BiogasHubView({ onNavigate }) {
     <div ref={pageRef} style={{ width: '100%' }}>
       <header className="bio-reveal" style={{ marginBottom: '24px' }}>
         <span style={{ display: 'inline-block', fontSize: '0.78rem', fontWeight: 700, color: '#047857', marginBottom: '4px' }}>
-          SDG 11 &amp; SDG 15 • GOBARdhan Wet-Waste Circularity
+          {t ? t('bio_kicker') : 'SDG 11 & SDG 15 • GOBARdhan Wet-Waste Circularity'}
         </span>
         <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', fontWeight: 800, color: '#0F172A', margin: '0 0 6px 0' }}>
-          Biogas &amp; Compost Hub
+          {t ? t('nav_biogas_hub') : 'Biogas & Compost Hub'}
         </h1>
         <p style={{ fontSize: '0.95rem', color: '#475569', margin: 0, maxWidth: '65ch' }}>
-          Calculate clean methane cooking gas and organic compost output from segregated household or community wet waste.
+          {t ? t('bio_subtitle') : 'Calculate clean methane cooking gas and organic compost output from segregated household or community wet waste.'}
         </p>
       </header>
 

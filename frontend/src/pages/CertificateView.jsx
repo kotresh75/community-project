@@ -5,7 +5,7 @@ import { Award, Printer, ShieldCheck } from 'lucide-react';
 
 gsap.registerPlugin(useGSAP);
 
-export default function CertificateView({ user, completedPractices = {}, pledges = [], onOpenAuth, onNavigate }) {
+export default function CertificateView({ user, completedPractices = {}, pledges = [], onOpenAuth, onNavigate, t }) {
   const pageRef = useRef(null);
 
   useGSAP(
@@ -32,13 +32,13 @@ export default function CertificateView({ user, completedPractices = {}, pledges
       <header className="cert-reveal" style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <span style={{ display: 'inline-block', fontSize: '0.78rem', fontWeight: 700, color: '#EA580C', marginBottom: '4px' }}>
-            Verified Sustainability Recognition • SDGs 7, 11 &amp; 15
+            {t ? t('cert_kicker') : 'Verified Sustainability Recognition • SDGs 7, 11 & 15'}
           </span>
           <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', fontWeight: 800, color: '#0F172A', margin: '0 0 6px 0' }}>
-            Green Citizen Certificate
+            {t ? t('nav_certificate') : 'Green Citizen Certificate'}
           </h1>
           <p style={{ fontSize: '0.95rem', color: '#475569', margin: 0, maxWidth: '65ch' }}>
-            Printable sustainability recognition generated directly from your authenticated database habits and pledges.
+            {t ? t('cert_subtitle') : 'Printable sustainability recognition generated directly from your authenticated database habits and pledges.'}
           </p>
         </div>
 

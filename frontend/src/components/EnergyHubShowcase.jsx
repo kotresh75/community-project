@@ -10,6 +10,7 @@ const NODES = [
     id: 'solar',
     title: 'Rooftop Solar PV Microgrid',
     sdgCode: 'SDG 7',
+    sdgLabelKey: 'sdg7_label',
     sdgLabel: 'Affordable & Clean Energy',
     color: '#B45309',
     accent: '#D97706',
@@ -27,6 +28,7 @@ const NODES = [
     id: 'biogas',
     title: 'Community Biogas & Wet Waste',
     sdgCode: 'SDG 11',
+    sdgLabelKey: 'sdg11_label',
     sdgLabel: 'Sustainable Cities & Communities',
     color: '#047857',
     accent: '#059669',
@@ -44,6 +46,7 @@ const NODES = [
     id: 'cooking',
     title: 'Clean Cooking & Forest Conservation',
     sdgCode: 'SDG 15',
+    sdgLabelKey: 'sdg15_label',
     sdgLabel: 'Life on Land',
     color: '#1D4ED8',
     accent: '#2563EB',
@@ -59,7 +62,7 @@ const NODES = [
   }
 ];
 
-export default function EnergyHubShowcase({ onNavigate }) {
+export default function EnergyHubShowcase({ onNavigate, t }) {
   const [activeId, setActiveId] = useState('solar');
   const [isPlaying, setIsPlaying] = useState(true);
   const containerRef = useRef(null);
@@ -119,10 +122,10 @@ export default function EnergyHubShowcase({ onNavigate }) {
       <div className="energy-hub-header">
         <div>
           <span style={{ display: 'inline-block', fontSize: '0.78rem', fontWeight: 700, color: '#047857', marginBottom: '4px' }}>
-            UN Sustainable Development Goals (SDGs 7, 11, 15)
+            {t ? t('sdg_kicker') : 'UN Sustainable Development Goals (SDGs 7, 11, 15)'}
           </span>
           <h2 id="energy-hub-title" style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0F172A', margin: 0, lineHeight: 1.25 }}>
-            Clean Energy &amp; Community Practice Guides
+            {t ? t('sdg_explorer_title') : 'Clean Energy & Community Practice Explorer'}
           </h2>
         </div>
 
@@ -148,7 +151,7 @@ export default function EnergyHubShowcase({ onNavigate }) {
           }}
         >
           {isPlaying ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-          <span>{isPlaying ? 'Auto-Rotate: On' : 'Auto-Rotate: Off'}</span>
+          <span>{isPlaying ? (t ? t('auto_rotate_on') : 'Auto-Rotate: On') : (t ? t('auto_rotate_off') : 'Auto-Rotate: Off')}</span>
         </button>
       </div>
 
@@ -202,10 +205,10 @@ export default function EnergyHubShowcase({ onNavigate }) {
                 <Icon size={22} color={node.color} aria-hidden="true" style={{ flexShrink: 0 }} />
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: '0.75rem', fontWeight: 700, color: isSelected ? node.color : '#64748B' }}>
-                    {node.sdgCode} • {node.sdgLabel}
+                    {node.sdgCode} • {t ? t(node.sdgLabelKey) : node.sdgLabel}
                   </div>
                   <div style={{ fontSize: '1rem', fontWeight: 700, color: '#0F172A', marginTop: '2px' }}>
-                    {node.title}
+                    {t ? t(`guide_${node.id}_title`) : node.title}
                   </div>
                 </div>
               </button>
@@ -268,7 +271,7 @@ export default function EnergyHubShowcase({ onNavigate }) {
                     borderRadius: '9999px'
                   }}
                 >
-                  {active.sdgCode} • {active.sdgLabel}
+                  {active.sdgCode} • {t ? t(active.sdgLabelKey) : active.sdgLabel}
                 </span>
               </div>
             </div>
@@ -276,7 +279,7 @@ export default function EnergyHubShowcase({ onNavigate }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
               <ActiveIcon size={20} color={active.color} aria-hidden="true" />
               <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0F172A', margin: 0, lineHeight: 1.25 }}>
-                {active.title}
+                {t ? t(`guide_${active.id}_title`) : active.title}
               </h3>
             </div>
 
@@ -290,19 +293,19 @@ export default function EnergyHubShowcase({ onNavigate }) {
             >
               <div>
                 <dt style={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748B', marginBottom: '6px' }}>
-                  How it works
+                  {t ? t('how_it_works') : 'How it works'}
                 </dt>
                 <dd style={{ margin: 0, fontSize: '0.94rem', color: '#334155', lineHeight: 1.6, maxWidth: '52ch' }}>
-                  {active.what}
+                  {t ? t(`guide_${active.id}_desc`) : active.what}
                 </dd>
               </div>
 
               <div>
                 <dt style={{ fontSize: '0.78rem', fontWeight: 700, color: '#047857', marginBottom: '6px' }}>
-                  Why it matters
+                  {t ? t('why_it_matters') : 'Why it matters'}
                 </dt>
                 <dd style={{ margin: 0, fontSize: '0.94rem', color: '#334155', lineHeight: 1.6, maxWidth: '52ch' }}>
-                  {active.why}
+                  {t ? t(`guide_${active.id}_why`) : active.why}
                 </dd>
               </div>
             </dl>
@@ -320,7 +323,7 @@ export default function EnergyHubShowcase({ onNavigate }) {
             }}
           >
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-              {active.requirements.map((req) => (
+              {active.requirements.map((req, idx) => (
                 <span
                   key={req}
                   style={{
@@ -337,7 +340,7 @@ export default function EnergyHubShowcase({ onNavigate }) {
                   }}
                 >
                   <Check size={13} color={active.color} aria-hidden="true" />
-                  <span>{req}</span>
+                  <span>{t ? t(`req_${active.id}_${idx + 1}`) : req}</span>
                 </span>
               ))}
             </div>
@@ -348,7 +351,15 @@ export default function EnergyHubShowcase({ onNavigate }) {
               className="btn-primary focus-ring touch-target"
               style={{ padding: '10px 20px', fontSize: '0.9rem', whiteSpace: 'nowrap' }}
             >
-              <span>{active.actionLabel}</span>
+              <span>
+                {t
+                  ? active.id === 'solar'
+                    ? t('btn_check_subsidies')
+                    : active.id === 'biogas'
+                      ? t('step1_btn')
+                      : t('step3_btn')
+                  : active.actionLabel}
+              </span>
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>

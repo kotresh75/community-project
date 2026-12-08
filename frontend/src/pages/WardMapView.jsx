@@ -5,7 +5,7 @@ import { MapPin, Search, Calendar, Sun, ArrowRight } from 'lucide-react';
 
 gsap.registerPlugin(useGSAP);
 
-export default function WardMapView({ drives = [], onNavigate }) {
+export default function WardMapView({ drives = [], onNavigate, t }) {
   const pageRef = useRef(null);
   const [query, setQuery] = useState('Malleshwaram');
   const [geoResult, setGeoResult] = useState(null);
@@ -46,13 +46,13 @@ export default function WardMapView({ drives = [], onNavigate }) {
     <div ref={pageRef} style={{ width: '100%' }}>
       <header className="ward-reveal" style={{ marginBottom: '24px' }}>
         <span style={{ display: 'inline-block', fontSize: '0.78rem', fontWeight: 700, color: '#1D4ED8', marginBottom: '4px' }}>
-          SDG 11 • OpenStreetMap Nominatim + Live Community Drives
+          {t ? t('ward_kicker') : 'SDG 11 • OpenStreetMap Nominatim + Live Community Drives'}
         </span>
         <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', fontWeight: 800, color: '#0F172A', margin: '0 0 6px 0' }}>
-          Ward Clean Energy Locator
+          {t ? t('nav_wards') : 'Ward Clean Energy Locator'}
         </h1>
         <p style={{ fontSize: '0.95rem', color: '#475569', margin: 0, maxWidth: '65ch' }}>
-          Search any Karnataka ward or PIN code via OpenStreetMap to inspect coordinates and active neighborhood drives.
+          {t ? t('ward_subtitle') : 'Search any Karnataka ward or PIN code via OpenStreetMap to inspect coordinates and active neighborhood drives.'}
         </p>
       </header>
 

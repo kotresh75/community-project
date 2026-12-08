@@ -115,7 +115,32 @@ def run_tests():
     assert status == 403
     print("  [PASS] POST /api/community/drives strictly blocks non-coordinators with 403 Forbidden")
 
-    print("\nALL 10 VERIFICATION TESTS PASSED SUCCESSFULLY! (100% SUCCESS RATE)")
+    # 11. RBAC: Normal member cannot access admin overview (403)
+    status, res = handle_api_request("GET", "/api/admin/overview", {}, {}, headers)
+    assert status == 403
+    print("  [PASS] GET /api/admin/overview strictly blocks non-coordinators with 403 Forbidden")
+
+    # 12. Community notices listing
+    status, res = handle_api_request("GET", "/api/community/notices", {}, {}, {})
+    assert status == 200 and "notices" in res
+    print(f"  [PASS] GET /api/community/notices returns {len(res['notices'])} notices")
+
+    # 13. Citizen field survey submission & listing
+    status, res = handle_api_request("POST", "/api/community/surveys", {}, {
+        "ward_name": "Malleshwaram",
+        "primary_cooking_fuel": "LPG",
+        "rooftop_solar_status": "Interested",
+        "wet_waste_segregation": "Yes",
+        "monthly_bill_inr": 1450,
+        "notes": "Automated test survey"
+    }, headers)
+    assert status == 201 and "id" in res
+    survey_id = res["id"]
+    status, list_res = handle_api_request("GET", "/api/community/surveys", {}, {}, {})
+    assert status == 200 and any(s["id"] == survey_id for s in list_res["surveys"])
+    print(f"  [PASS] POST & GET /api/community/surveys persisted survey id={survey_id}")
+
+    print("\nALL 13 VERIFICATION TESTS PASSED SUCCESSFULLY! (100% SUCCESS RATE)")
 
 if __name__ == "__main__":
     run_tests()

@@ -1,26 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import Header from './components/Header';
 import Navbar from './components/Navbar';
 import ImpactStrip from './components/ImpactStrip';
-import AuthModal from './components/AuthModal';
 import VoiceAssistantModal from './components/VoiceAssistantModal';
 import { Mic, Sparkles } from 'lucide-react';
 
 import HomeView from './pages/HomeView';
-import EstimatorView from './pages/EstimatorView';
-import PracticesView from './pages/PracticesView';
-import CommunityView from './pages/CommunityView';
-import SchemesView from './pages/SchemesView';
-import SolarAuditView from './pages/SolarAuditView';
-import WardMapView from './pages/WardMapView';
-import BiogasHubView from './pages/BiogasHubView';
-import VendorsView from './pages/VendorsView';
-import ArticlesView from './pages/ArticlesView';
-import SurveyView from './pages/SurveyView';
-import CertificateView from './pages/CertificateView';
-import RecyclingView from './pages/RecyclingView';
-import GridHealthView from './pages/GridHealthView';
-import DashboardView from './pages/DashboardView';
+const EstimatorView = lazy(() => import('./pages/EstimatorView'));
+const PracticesView = lazy(() => import('./pages/PracticesView'));
+const CommunityView = lazy(() => import('./pages/CommunityView'));
+const SchemesView = lazy(() => import('./pages/SchemesView'));
+const WardMapView = lazy(() => import('./pages/WardMapView'));
+const BiogasHubView = lazy(() => import('./pages/BiogasHubView'));
+const ArticlesView = lazy(() => import('./pages/ArticlesView'));
+const SurveyView = lazy(() => import('./pages/SurveyView'));
+const CertificateView = lazy(() => import('./pages/CertificateView'));
+const RecyclingView = lazy(() => import('./pages/RecyclingView'));
+const DashboardView = lazy(() => import('./pages/DashboardView'));
+const AuthView = lazy(() => import('./pages/AuthView'));
 
 import { getTranslation } from './i18n/languages';
 
@@ -30,16 +27,16 @@ const VALID_VIEWS = new Set([
   'schemes',
   'practices',
   'community',
-  'solar-audit',
   'wards',
   'biogas-hub',
   'dashboard',
-  'vendors',
   'articles',
   'survey',
   'certificate',
   'recycling',
-  'grid-health'
+  'auth',
+  'login',
+  'register'
 ]);
 
 const getInitialView = () => {
@@ -82,6 +79,12 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('cream_token') || '');
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
+
+  const openAuth = (mode = 'login') => {
+    setAuthMode(mode);
+    navigateTo('auth');
+  };
 
   // Checklists and Pledges state
   const [completedPractices, setCompletedPractices] = useState({});
@@ -246,13 +249,14 @@ export default function App() {
         <Header
           user={user}
           onLogout={handleLogout}
-          onOpenAuth={() => setShowAuthModal(true)}
+          onOpenAuth={openAuth}
           lang={lang}
           onLangChange={setLang}
           t={t}
         />
 
         <Navbar
+          user={user}
           currentView={currentView}
           onViewChange={navigateTo}
           t={t}
@@ -261,12 +265,13 @@ export default function App() {
 
       {/* Page Content Body (Full Device Width) */}
       <main className="app-main">
-        {/* Live Community Impact Strip (Shown on tool/community pages; Home integrates live metrics cleanly in Hero) */}
-        {currentView !== 'home' && (
+        {/* Live Community Impact Strip (Shown on tool/community pages; hidden on Home & Auth) */}
+        {currentView !== 'home' && currentView !== 'auth' && currentView !== 'login' && currentView !== 'register' && (
           <ImpactStrip summary={impactSummary} t={t} />
         )}
 
         {/* View Routing */}
+        <Suspense fallback={<div style={{ padding: '48px 24px', textAlign: 'center', color: '#64748B', fontWeight: 600 }}>Loading...</div>}>
         {currentView === 'home' && (
           <HomeView t={t} onNavigate={navigateTo} summary={impactSummary} />
         )}
@@ -303,26 +308,46 @@ export default function App() {
           <SchemesView t={t} lang={lang} />
         )}
 
-        {currentView === 'solar-audit' && <SolarAuditView onNavigate={navigateTo} />}
-        {currentView === 'wards' && <WardMapView drives={drives} onNavigate={navigateTo} />}
-        {currentView === 'biogas-hub' && <BiogasHubView onNavigate={navigateTo} />}
-        {currentView === 'vendors' && <VendorsView />}
-        {currentView === 'articles' && <ArticlesView />}
-        {currentView === 'survey' && <SurveyView />}
+        {currentView === 'wards' && <WardMapView drives={drives} onNavigate={navigateTo} t={t} />}
+        {currentView === 'biogas-hub' && <BiogasHubView onNavigate={navigateTo} t={t} />}
+        {currentView === 'articles' && <ArticlesView t={t} />}
+        {currentView === 'survey' && <SurveyView user={user} token={token} onOpenAuth={openAuth} t={t} />}
         {currentView === 'certificate' && (
           <CertificateView
             user={user}
             completedPractices={completedPractices}
             pledges={pledges}
-            onOpenAuth={() => setShowAuthModal(true)}
+            onOpenAuth={openAuth}
             onNavigate={navigateTo}
+            t={t}
           />
         )}
-        {currentView === 'recycling' && <RecyclingView />}
-        {currentView === 'grid-health' && <GridHealthView />}
+        {currentView === 'recycling' && <RecyclingView t={t} />}
         {currentView === 'dashboard' && (
-          <DashboardView summary={impactSummary} drives={drives} notices={notices} />
+          <DashboardView
+            user={user}
+            token={token}
+            onOpenAuth={openAuth}
+            onRefreshData={() => {
+              fetchCommunityData();
+              fetchSummary();
+            }}
+            summary={impactSummary}
+            drives={drives}
+            notices={notices}
+            t={t}
+          />
         )}
+
+        {(currentView === 'auth' || currentView === 'login' || currentView === 'register') && (
+          <AuthView
+            initialMode={currentView === 'register' ? 'register' : authMode}
+            onAuthSuccess={handleAuthSuccess}
+            onNavigate={navigateTo}
+            t={t}
+          />
+        )}
+        </Suspense>
       </main>
 
       {/* Footer */}
@@ -343,13 +368,6 @@ export default function App() {
           </p>
         </div>
       </footer>
-
-      {/* Auth Modal */}
-      <AuthModal
-        isOpen={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        onAuthSuccess={handleAuthSuccess}
-      />
 
       {/* Floating Voice Assistant Trigger Pill */}
       <div style={{ position: 'fixed', bottom: '24px', right: '24px', zIndex: 40 }}>

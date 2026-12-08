@@ -5,7 +5,7 @@ import { Recycle, ShieldAlert } from 'lucide-react';
 
 gsap.registerPlugin(useGSAP);
 
-export default function RecyclingView() {
+export default function RecyclingView({ t }) {
   const pageRef = useRef(null);
   const [batteryCount, setBatteryCount] = useState(2);
   const [batteryType, setBatteryType] = useState('lead_acid');
@@ -34,13 +34,13 @@ export default function RecyclingView() {
     <div ref={pageRef} style={{ width: '100%' }}>
       <header className="rec-reveal" style={{ marginBottom: '24px' }}>
         <span style={{ display: 'inline-block', fontSize: '0.78rem', fontWeight: 700, color: '#16A34A', marginBottom: '4px' }}>
-          SDG 15 • CPCB E-Waste &amp; Battery Waste Management Rules
+          {t ? t('rec_kicker') : 'SDG 15 • CPCB E-Waste & Battery Waste Management Rules'}
         </span>
         <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', fontWeight: 800, color: '#0F172A', margin: '0 0 6px 0' }}>
-          Solar &amp; Battery E-Waste Recycling
+          {t ? t('rec_title') : 'Solar & Battery E-Waste Recycling'}
         </h1>
         <p style={{ fontSize: '0.95rem', color: '#475569', margin: 0, maxWidth: '65ch' }}>
-          Estimate authorized buyback exchange value for spent inverter batteries and prevent heavy-metal soil &amp; groundwater contamination.
+          {t ? t('rec_subtitle') : 'Estimate authorized buyback exchange value for spent inverter batteries and prevent heavy-metal soil & groundwater contamination.'}
         </p>
       </header>
 

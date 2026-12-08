@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Sun, Globe, Satellite, RefreshCw } from 'lucide-react';
+import { Sun, Globe, RefreshCw } from 'lucide-react';
 
 gsap.registerPlugin(useGSAP);
 
@@ -18,26 +18,20 @@ const DEFAULT_CITIES = [
   'Mumbai'
 ];
 
-export default function OpenDataPulse() {
+export default function OpenDataPulse({ t }) {
   const sectionRef = useRef(null);
   const [city, setCity] = useState('Bengaluru');
   const [solarAir, setSolarAir] = useState(null);
   const [solarLoading, setSolarLoading] = useState(true);
   const [worldBank, setWorldBank] = useState(null);
-  const [nasaSolar, setNasaSolar] = useState(null);
 
   const fetchCityData = async (targetCity) => {
     setSolarLoading(true);
     try {
-      const [meteoRes, nasaRes] = await Promise.all([
-        fetch(`/api/open/solar-and-air?city=${encodeURIComponent(targetCity)}`),
-        fetch(`/api/open/nasa-solar?city=${encodeURIComponent(targetCity)}`)
-      ]);
+      const meteoRes = await fetch(`/api/open/solar-and-air?city=${encodeURIComponent(targetCity)}`);
       setSolarAir(await meteoRes.json());
-      setNasaSolar(await nasaRes.json());
     } catch {
       setSolarAir({ status: 'unavailable', city: targetCity });
-      setNasaSolar({ status: 'unavailable', city: targetCity });
     } finally {
       setSolarLoading(false);
     }
@@ -89,16 +83,16 @@ export default function OpenDataPulse() {
       <div className="energy-hub-header">
         <div>
           <span style={{ display: 'inline-block', fontSize: '0.78rem', fontWeight: 700, color: '#047857', marginBottom: '4px' }}>
-            Live Zero-Key Open APIs • Open-Meteo, NASA POWER &amp; World Bank
+            {t ? t('open_kicker') : 'Live Zero-Key Open APIs • Open-Meteo, NASA POWER & World Bank'}
           </span>
           <h2 id="open-data-heading" style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0F172A', margin: 0, lineHeight: 1.25 }}>
-            Real-Time Local Solar &amp; National SDG Telemetry
+            {t ? t('open_data_title') : 'Real-Time Local Solar & National SDG Telemetry'}
           </h2>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
           <label htmlFor="open-city-select" style={{ fontSize: '0.82rem', fontWeight: 600, color: '#475569' }}>
-            Location:
+            {t ? t('open_location') : 'Location:'}
           </label>
           <select
             id="open-city-select"
@@ -166,25 +160,25 @@ export default function OpenDataPulse() {
           ) : solarAir?.status === 'live' ? (
             <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
               <div>
-                <dt style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B' }}>Solar Irradiance</dt>
+                <dt style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B' }}>{t ? t('open_irradiance') : 'Solar Irradiance'}</dt>
                 <dd className="open-metric-val" style={{ margin: '2px 0 0 0', fontSize: '1.35rem', fontWeight: 800, color: '#0F172A', fontVariantNumeric: 'tabular-nums' }}>
                   {solarAir.solar_irradiance_kwh_m2 ?? '—'} <span style={{ fontSize: '0.78rem', fontWeight: 500 }}>kWh/m²</span>
                 </dd>
               </div>
               <div>
-                <dt style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B' }}>Sunshine Today</dt>
+                <dt style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B' }}>{t ? t('open_sunshine') : 'Sunshine Today'}</dt>
                 <dd className="open-metric-val" style={{ margin: '2px 0 0 0', fontSize: '1.35rem', fontWeight: 800, color: '#0F172A', fontVariantNumeric: 'tabular-nums' }}>
                   {solarAir.sunshine_hours ?? '—'} <span style={{ fontSize: '0.78rem', fontWeight: 500 }}>hrs</span>
                 </dd>
               </div>
               <div>
-                <dt style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B' }}>1 kW Est. Output</dt>
+                <dt style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B' }}>{t ? t('open_1kw_day') : '1 kW Est. Output'}</dt>
                 <dd className="open-metric-val" style={{ margin: '2px 0 0 0', fontSize: '1.2rem', fontWeight: 800, color: '#047857', fontVariantNumeric: 'tabular-nums' }}>
                   {solarAir.estimated_1kw_daily_kwh ?? '—'} <span style={{ fontSize: '0.78rem', fontWeight: 500 }}>kWh/day</span>
                 </dd>
               </div>
               <div>
-                <dt style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B' }}>Live PM2.5 Air</dt>
+                <dt style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748B' }}>{t ? t('open_pm25') : 'Live PM2.5 Air'}</dt>
                 <dd className="open-metric-val" style={{ margin: '2px 0 0 0', fontSize: '1.2rem', fontWeight: 800, color: '#1D4ED8', fontVariantNumeric: 'tabular-nums' }}>
                   {solarAir.pm2_5 ?? '—'} <span style={{ fontSize: '0.78rem', fontWeight: 500 }}>µg/m³</span>
                 </dd>
@@ -202,28 +196,28 @@ export default function OpenDataPulse() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
             <Globe size={18} color="#047857" aria-hidden="true" />
             <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#0F172A' }}>
-              World Bank India SDGs
+              {t ? t('open_wb_title') : 'World Bank India SDGs'}
             </h3>
           </div>
 
           {worldBank?.status === 'live' ? (
             <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <dt style={{ fontSize: '0.84rem', color: '#475569' }}>Renewable Energy Share</dt>
+                <dt style={{ fontSize: '0.84rem', color: '#475569' }}>{t ? t('open_wb_renew') : 'Renewable Energy Share'}</dt>
                 <dd style={{ margin: 0, fontWeight: 800, color: '#0F172A', fontVariantNumeric: 'tabular-nums' }}>
                   {wbIndicators.renewable_share_pct?.value ?? '—'}%{' '}
                   <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 500 }}>({wbIndicators.renewable_share_pct?.year})</span>
                 </dd>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <dt style={{ fontSize: '0.84rem', color: '#475569' }}>Clean Cooking Access</dt>
+                <dt style={{ fontSize: '0.84rem', color: '#475569' }}>{t ? t('open_wb_cook') : 'Clean Cooking Access'}</dt>
                 <dd style={{ margin: 0, fontWeight: 800, color: '#047857', fontVariantNumeric: 'tabular-nums' }}>
                   {wbIndicators.clean_cooking_access_pct?.value ?? '—'}%{' '}
                   <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 500 }}>({wbIndicators.clean_cooking_access_pct?.year})</span>
                 </dd>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <dt style={{ fontSize: '0.84rem', color: '#475569' }}>Electricity Access</dt>
+                <dt style={{ fontSize: '0.84rem', color: '#475569' }}>{t ? t('open_wb_elec') : 'Electricity Access'}</dt>
                 <dd style={{ margin: 0, fontWeight: 800, color: '#1D4ED8', fontVariantNumeric: 'tabular-nums' }}>
                   {wbIndicators.electricity_access_pct?.value ?? '—'}%{' '}
                   <span style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 500 }}>({wbIndicators.electricity_access_pct?.year})</span>
@@ -233,45 +227,6 @@ export default function OpenDataPulse() {
           ) : (
             <p style={{ margin: 0, fontSize: '0.86rem', color: '#475569', lineHeight: 1.5 }}>
               World Bank Open Data API connects when FastAPI has internet access (zero API key needed).
-            </p>
-          )}
-        </div>
-
-        {/* Column 3: NASA POWER Satellite Climatology (Zero API Key) */}
-        <div style={{ padding: '24px', borderTop: '3px solid #2563EB', borderLeft: '1px solid #E2E8F0' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-            <Satellite size={18} color="#1D4ED8" aria-hidden="true" />
-            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#0F172A' }}>
-              NASA POWER Solar ({city})
-            </h3>
-          </div>
-
-          {solarLoading ? (
-            <p style={{ margin: 0, fontSize: '0.88rem', color: '#64748B' }}>Loading NASA satellite baseline...</p>
-          ) : nasaSolar?.status === 'live' ? (
-            <dl style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <dt style={{ fontSize: '0.84rem', color: '#475569' }}>Annual Avg Insolation</dt>
-                <dd className="open-metric-val" style={{ margin: 0, fontWeight: 800, color: '#0F172A', fontVariantNumeric: 'tabular-nums' }}>
-                  {nasaSolar.annual_all_sky_kwh_m2_day ?? '—'} <span style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 500 }}>kWh/m²/day</span>
-                </dd>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <dt style={{ fontSize: '0.84rem', color: '#475569' }}>Clear-Sky Potential</dt>
-                <dd className="open-metric-val" style={{ margin: 0, fontWeight: 800, color: '#1D4ED8', fontVariantNumeric: 'tabular-nums' }}>
-                  {nasaSolar.annual_clear_sky_kwh_m2_day ?? '—'} <span style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 500 }}>kWh/m²/day</span>
-                </dd>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <dt style={{ fontSize: '0.84rem', color: '#475569' }}>1 kW Annual Yield</dt>
-                <dd className="open-metric-val" style={{ margin: 0, fontWeight: 800, color: '#047857', fontVariantNumeric: 'tabular-nums' }}>
-                  {nasaSolar.estimated_annual_1kw_kwh ?? '—'} <span style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 500 }}>kWh/yr</span>
-                </dd>
-              </div>
-            </dl>
-          ) : (
-            <p style={{ margin: 0, fontSize: '0.86rem', color: '#475569', lineHeight: 1.5 }}>
-              NASA POWER satellite climatology streams automatically when FastAPI has internet access (zero API key needed).
             </p>
           )}
         </div>

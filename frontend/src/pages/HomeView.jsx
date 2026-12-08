@@ -38,28 +38,28 @@ export default function HomeView({ t, onNavigate, summary = {} }) {
     {
       target: 'estimator',
       title: t('nav_estimator') || 'Impact Estimator',
-      desc: 'Compute monthly kWh, ₹ bill savings, and annual CO₂ avoided.',
+      desc: t('tool_est_desc'),
       icon: Calculator,
       color: '#0B2545'
     },
     {
       target: 'schemes',
       title: t('nav_schemes') || 'Schemes & Subsidies',
-      desc: 'PM Surya Ghar, PM-KUSUM & GOBARdhan eligibility and DBT steps.',
+      desc: t('tool_sch_desc'),
       icon: Landmark,
       color: '#059669'
     },
     {
       target: 'practices',
       title: t('nav_practices') || 'Readiness Checklists',
-      desc: 'Track verified household habits and submit community pledges.',
+      desc: t('tool_prac_desc'),
       icon: CheckSquare,
       color: '#D97706'
     },
     {
       target: 'community',
       title: t('nav_community') || 'Community Drives',
-      desc: 'Join local clean-energy drives and read verified ward notices.',
+      desc: t('tool_comm_desc'),
       icon: Users,
       color: '#2563EB'
     }
@@ -67,23 +67,23 @@ export default function HomeView({ t, onNavigate, summary = {} }) {
 
   const standards = [
     {
-      label: 'CEA Grid Baseline',
+      label: t('std_cea_label'),
       value: '0.82 kg CO₂ / kWh',
-      desc: 'Carbon-avoidance math uses the official Central Electricity Authority emission factor.',
+      desc: t('std_cea_desc'),
       icon: ShieldCheck,
       color: '#047857'
     },
     {
-      label: 'Multilingual Access',
-      value: '10 Indian Languages',
-      desc: 'Full UI localization and native voice-assisted guidance for inclusive participation.',
+      label: t('std_lang_label'),
+      value: t('std_lang_val'),
+      desc: t('std_lang_desc'),
       icon: Globe,
       color: '#1D4ED8'
     },
     {
-      label: 'Official Scheme Alignment',
+      label: t('std_scheme_label'),
       value: 'MNRE & KREDL',
-      desc: 'Aligned with PM Surya Ghar, PM-KUSUM, GOBARdhan, and Karnataka DISCOM rules.',
+      desc: t('std_scheme_desc'),
       icon: Landmark,
       color: '#B45309'
     }
@@ -92,25 +92,25 @@ export default function HomeView({ t, onNavigate, summary = {} }) {
   const citizenSteps = [
     {
       step: '01',
-      title: 'Estimate Household Impact',
-      desc: 'Enter your monthly electricity bill, wet waste, or cooking fuel to calculate real kWh, ₹ savings, and CO₂ reductions.',
-      action: 'Open Estimator',
+      title: t('step1_title'),
+      desc: t('step1_desc'),
+      action: t('step1_btn'),
       target: 'estimator',
       accent: '#0B2545'
     },
     {
       step: '02',
-      title: 'Check Govt. DBT Subsidies',
-      desc: 'Review eligibility, required documents, and the 5-stage Direct Benefit Transfer roadmap for central & state schemes.',
-      action: 'View Schemes',
+      title: t('step2_title'),
+      desc: t('step2_desc'),
+      action: t('step2_btn'),
       target: 'schemes',
       accent: '#059669'
     },
     {
       step: '03',
-      title: 'Adopt & Pledge Locally',
-      desc: 'Complete verified green habits, submit a citizen pledge, and participate in neighborhood clean-energy drives.',
-      action: 'Start Checklist',
+      title: t('step3_title'),
+      desc: t('step3_desc'),
+      action: t('step3_btn'),
       target: 'practices',
       accent: '#2563EB'
     }
@@ -147,7 +147,7 @@ export default function HomeView({ t, onNavigate, summary = {} }) {
               marginBottom: '12px'
             }}
           >
-            Community Renewable Energy Portal • SDGs 7, 11 &amp; 15
+            {t('hero_sdg_kicker')}
           </span>
 
           <h1
@@ -183,7 +183,7 @@ export default function HomeView({ t, onNavigate, summary = {} }) {
               style={{ padding: '12px 24px', fontSize: '0.95rem' }}
             >
               <Zap size={18} aria-hidden="true" />
-              <span>Launch Practice Estimator</span>
+              <span>{t('btn_launch_estimator')}</span>
             </button>
 
             <button
@@ -204,7 +204,7 @@ export default function HomeView({ t, onNavigate, summary = {} }) {
                 gap: '8px'
               }}
             >
-              <span>Check Govt. Subsidies</span>
+              <span>{t('btn_check_subsidies')}</span>
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>
@@ -233,7 +233,7 @@ export default function HomeView({ t, onNavigate, summary = {} }) {
             }}
           >
             <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'rgba(255, 255, 255, 0.86)', letterSpacing: '0.02em' }}>
-              Live Community Pulse
+              {t('live_pulse_title')}
             </span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 600, color: '#6EE7B7' }}>
               <span style={{ width: '7px', height: '7px', borderRadius: '50%', backgroundColor: '#34D399' }} />
@@ -281,17 +281,17 @@ export default function HomeView({ t, onNavigate, summary = {} }) {
 
       {/* Band 2: Interactive GSAP Clean Energy Explorer */}
       <div className="home-reveal">
-        <EnergyHubShowcase onNavigate={onNavigate} />
+        <EnergyHubShowcase onNavigate={onNavigate} t={t} />
       </div>
 
-      {/* Band 2.5: Live Open APIs (Open-Meteo Solar/Air, World Bank SDGs, OGD India) */}
-      <OpenDataPulse />
+      {/* Band 2.5: Live Open APIs (Open-Meteo Solar/Air, World Bank SDGs, NASA POWER) */}
+      <OpenDataPulse t={t} />
 
       {/* Band 3: Direct Portal Tools Grid */}
       <section aria-labelledby="tools-heading" className="home-reveal" style={{ marginBottom: '32px' }}>
         <div style={{ marginBottom: '16px' }}>
           <h2 id="tools-heading" style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-            Explore Portal Tools
+            {t('tools_heading')}
           </h2>
         </div>
 
@@ -337,7 +337,7 @@ export default function HomeView({ t, onNavigate, summary = {} }) {
                   </p>
                 </div>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.84rem', fontWeight: 600, color: tool.color }}>
-                  <span>Open</span>
+                  <span>{t('btn_open')}</span>
                   <ArrowRight size={14} aria-hidden="true" />
                 </span>
               </button>
@@ -398,7 +398,7 @@ export default function HomeView({ t, onNavigate, summary = {} }) {
       <section aria-labelledby="workflow-heading" className="home-reveal" style={{ marginBottom: '32px' }}>
         <div style={{ marginBottom: '16px' }}>
           <h2 id="workflow-heading" style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0F172A', margin: 0 }}>
-            Three Steps to Clean Energy Adoption
+            {t('workflow_heading')}
           </h2>
         </div>
 

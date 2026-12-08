@@ -54,13 +54,13 @@ export default function PracticesView({ user, completedPractices, onTogglePracti
       {/* Clean Editorial Header */}
       <header className="prac-reveal" style={{ marginBottom: '24px' }}>
         <span style={{ display: 'inline-block', fontSize: '0.78rem', fontWeight: 700, color: '#047857', marginBottom: '4px' }}>
-          Household Transition Tracker
+          {t('prac_kicker')}
         </span>
         <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', fontWeight: 800, color: '#0F172A', margin: '0 0 6px 0', lineHeight: 1.15 }}>
           {t('nav_practices')}
         </h1>
         <p style={{ fontSize: '0.95rem', color: '#475569', margin: 0, maxWidth: '65ch' }}>
-          Commit to concrete clean energy practices and track your household's transition readiness.
+          {t('prac_subtitle')}
         </p>
       </header>
 
@@ -77,10 +77,10 @@ export default function PracticesView({ user, completedPractices, onTogglePracti
         }}>
           <div>
             <div style={{ fontWeight: 700, color: '#92400E', fontSize: '0.95rem' }}>
-              Sign in to save your checklist progress
+              {t('prac_signin_title')}
             </div>
             <div style={{ fontSize: '0.85rem', color: '#B45309', marginTop: '2px' }}>
-              Your progress will be saved to your profile and reflected in community live metrics.
+              {t('prac_signin_desc')}
             </div>
           </div>
           <button
@@ -88,7 +88,7 @@ export default function PracticesView({ user, completedPractices, onTogglePracti
             className="btn-green hover-lift"
             style={{ padding: '8px 18px', fontSize: '0.88rem' }}
           >
-            Sign In Now
+            {t('prac_signin_btn')}
           </button>
         </div>
       )}

@@ -238,8 +238,8 @@ export default function Header({ user, onLogout, onOpenAuth, lang, onLangChange,
                   <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#0F172A', lineHeight: 1.2 }}>
                     {user.name}
                   </div>
-                  <div style={{ fontSize: '0.72rem', color: '#475569', textTransform: 'capitalize' }}>
-                    {user.role} • {user.community_area}
+                  <div style={{ fontSize: '0.72rem', color: user.role === 'coordinator' ? '#B45309' : '#475569', fontWeight: user.role === 'coordinator' ? 700 : 500 }}>
+                    {user.role === 'coordinator' ? 'Admin / Coordinator' : 'Citizen'} • {user.community_area}
                   </div>
                 </div>
               </div>
@@ -274,7 +274,7 @@ export default function Header({ user, onLogout, onOpenAuth, lang, onLangChange,
               style={{ padding: '8px 16px', fontSize: '0.875rem' }}
             >
               <UserCheck size={16} aria-hidden="true" />
-              <span>{t('nav_login')}</span>
+              <span>{t('btn_signin_join')}</span>
             </button>
           )}
         </div>

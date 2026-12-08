@@ -1,38 +1,18 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Zap, Send } from 'lucide-react';
+import { Flame, Trees, ArrowRight } from 'lucide-react';
 
 gsap.registerPlugin(useGSAP);
 
-export default function GridHealthView() {
+export default function GridHealthView({ onNavigate }) {
   const pageRef = useRef(null);
-  const [outages, setOutages] = useState([]);
-  const [submitting, setSubmitting] = useState(false);
-  const [outageHoursMonth, setOutageHoursMonth] = useState(12);
-  const [form, setForm] = useState({
-    ward_name: '',
-    duration_minutes: 45,
-    voltage_issue: 'Low Voltage',
-    backup_used: 'Solar Inverter'
-  });
-
-  const loadOutages = () => {
-    fetch('/api/community/outages')
-      .then((r) => r.json())
-      .then((d) => setOutages(d.outages || []))
-      .catch(() => setOutages([]));
-  };
-
-  useEffect(() => {
-    loadOutages();
-  }, []);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('.grid-reveal', {
+        gsap.from('.sdg11-reveal', {
           opacity: 0,
           y: 12,
           duration: 0.35,
@@ -45,147 +25,80 @@ export default function GridHealthView() {
     { scope: pageRef }
   );
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!form.ward_name.trim()) return;
-    setSubmitting(true);
-    try {
-      const res = await fetch('/api/community/outages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form)
-      });
-      if (res.ok) {
-        setForm({ ...form, ward_name: '' });
-        loadOutages();
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  // DG backup ~ Rs 30/kWh vs Solar+Battery ~ Rs 7/kWh for 1.5 kW average load
-  const monthlyKwhBackup = outageHoursMonth * 1.5;
-  const dieselCostMonth = Math.round(monthlyKwhBackup * 30);
-  const solarStorageCostMonth = Math.round(monthlyKwhBackup * 7);
-
   return (
     <div ref={pageRef} style={{ width: '100%' }}>
-      <header className="grid-reveal" style={{ marginBottom: '24px' }}>
-        <span style={{ display: 'inline-block', fontSize: '0.78rem', fontWeight: 700, color: '#DC2626', marginBottom: '4px' }}>
-          SDG 7 &amp; SDG 11 • SQLite Outage Log + DG vs. Solar Storage Economics
-        </span>
-        <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.15rem)', fontWeight: 800, color: '#0F172A', margin: '0 0 6px 0' }}>
-          Grid Reliability &amp; Outage Intelligence
+      <header
+        className="sdg11-reveal"
+        style={{
+          background: 'linear-gradient(135deg, #065F46 0%, #1D4ED8 100%)',
+          color: '#FFFFFF',
+          borderRadius: '16px',
+          padding: '32px',
+          marginBottom: '24px'
+        }}
+      >
+        <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#A7F3D0', marginBottom: '10px' }}>
+          United Nations Sustainable Development Goals 11 &amp; 15
+        </div>
+        <h1 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.35rem)', fontWeight: 800, margin: '0 0 10px 0', lineHeight: 1.15 }}>
+          SDG 11 &amp; SDG 15: Sustainable Cities &amp; Life on Land
         </h1>
-        <p style={{ fontSize: '0.95rem', color: '#475569', margin: 0, maxWidth: '65ch' }}>
-          Compare diesel generator backup cost vs. solar battery storage and log real ward power outages into SQLite.
+        <p style={{ margin: 0, fontSize: '1rem', color: 'rgba(255,255,255,0.9)', maxWidth: '68ch', lineHeight: 1.6 }}>
+          How neighborhood wet-waste biogas plants and smoke-free clean cooking protect urban air quality, reduce landfills, and preserve forest ecosystems.
         </p>
       </header>
 
-      <div className="grid-reveal" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px', marginBottom: '24px' }}>
-        {/* Left: DG vs Solar Cost */}
-        <section style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '16px', padding: '24px' }}>
-          <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#0F172A', margin: '0 0 12px 0' }}>
-            Diesel Backup vs. Solar+Battery Cost
-          </h2>
-          <label htmlFor="out-hrs" style={{ display: 'block', fontSize: '0.84rem', fontWeight: 700, color: '#334155', marginBottom: '8px' }}>
-            Monthly Outage Hours: <strong>{outageHoursMonth} hrs/month</strong>
-          </label>
-          <input
-            id="out-hrs"
-            type="range"
-            min="2"
-            max="60"
-            value={outageHoursMonth}
-            onChange={(e) => setOutageHoursMonth(Number(e.target.value))}
-            style={{ width: '100%', accentColor: '#DC2626', minHeight: '44px', marginBottom: '12px' }}
-          />
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <div style={{ padding: '14px', borderRadius: '10px', backgroundColor: '#FEF2F2', border: '1px solid #FECACA' }}>
-              <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#B91C1C' }}>Diesel Generator (₹30/kWh)</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0F172A', fontVariantNumeric: 'tabular-nums' }}>
-                ₹{dieselCostMonth.toLocaleString('en-IN')}/mo
-              </div>
+      <div className="sdg11-reveal" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px', marginBottom: '24px' }}>
+        {/* SDG 11 Card */}
+        <section style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '4px solid #059669', borderRadius: '16px', padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '16px' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#047857', fontWeight: 700, fontSize: '0.82rem', marginBottom: '8px' }}>
+              <Flame size={18} aria-hidden="true" />
+              <span>SDG 11 • Sustainable Cities &amp; Communities</span>
             </div>
-            <div style={{ padding: '14px', borderRadius: '10px', backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0' }}>
-              <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#047857' }}>Solar + Battery (₹7/kWh)</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0F172A', fontVariantNumeric: 'tabular-nums' }}>
-                ₹{solarStorageCostMonth.toLocaleString('en-IN')}/mo
-              </div>
-            </div>
+            <h2 style={{ margin: '0 0 10px 0', fontSize: '1.25rem', fontWeight: 800, color: '#0F172A' }}>
+              Community Biogas &amp; Zero-Landfill Wet Waste
+            </h2>
+            <p style={{ margin: '0 0 12px 0', fontSize: '0.92rem', color: '#334155', lineHeight: 1.6 }}>
+              When organic kitchen waste rots in open municipal landfills, it releases methane—a potent greenhouse gas—and pollutes groundwater.
+            </p>
+            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.88rem', color: '#475569', display: 'flex', flexDirection: 'column', gap: '6px', lineHeight: 1.5 }}>
+              <li><strong>Source Segregation:</strong> Separating daily wet food scraps enables neighborhood bio-methanation.</li>
+              <li><strong>Clean Fuel + Fertilizer:</strong> 1 kg of wet waste yields ~0.04 m³ of cooking gas plus nutrient-rich organic compost.</li>
+            </ul>
           </div>
+
+          <button type="button" onClick={() => onNavigate('biogas-hub')} className="btn-green focus-ring touch-target" style={{ padding: '10px 16px', fontSize: '0.88rem' }}>
+            <span>Open Biogas &amp; Compost Calculator</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
         </section>
 
-        {/* Right: Log Ward Outage */}
-        <section style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '16px', padding: '24px' }}>
-          <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#0F172A', margin: '0 0 12px 0' }}>
-            Report Ward Power Outage
-          </h2>
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <input
-              type="text"
-              required
-              placeholder="Ward / Street Name"
-              aria-label="Ward name"
-              value={form.ward_name}
-              onChange={(e) => setForm({ ...form, ward_name: e.target.value })}
-              className="focus-ring touch-target"
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '1rem' }}
-            />
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-              <input
-                type="number"
-                min="5"
-                required
-                aria-label="Duration in minutes"
-                value={form.duration_minutes}
-                onChange={(e) => setForm({ ...form, duration_minutes: Number(e.target.value) || 15 })}
-                className="focus-ring touch-target"
-                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '1rem' }}
-              />
-              <select
-                aria-label="Backup used"
-                value={form.backup_used}
-                onChange={(e) => setForm({ ...form, backup_used: e.target.value })}
-                className="focus-ring touch-target"
-                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #CBD5E1', fontSize: '1rem', backgroundColor: '#FFFFFF' }}
-              >
-                <option value="Solar Inverter">Solar Inverter</option>
-                <option value="Diesel Generator">Diesel Generator</option>
-                <option value="No Backup">No Backup</option>
-              </select>
+        {/* SDG 15 Card */}
+        <section style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderTop: '4px solid #2563EB', borderRadius: '16px', padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '16px' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#1D4ED8', fontWeight: 700, fontSize: '0.82rem', marginBottom: '8px' }}>
+              <Trees size={18} aria-hidden="true" />
+              <span>SDG 15 • Life on Land</span>
             </div>
-            <button type="submit" disabled={submitting} className="btn-primary focus-ring touch-target" style={{ width: '100%', padding: '10px 16px' }}>
-              <Send size={15} aria-hidden="true" />
-              <span>{submitting ? 'Logging...' : 'Log Outage'}</span>
-            </button>
-          </form>
+            <h2 style={{ margin: '0 0 10px 0', fontSize: '1.25rem', fontWeight: 800, color: '#0F172A' }}>
+              Clean Cooking &amp; Forest Conservation
+            </h2>
+            <p style={{ margin: '0 0 12px 0', fontSize: '0.92rem', color: '#334155', lineHeight: 1.6 }}>
+              Dependence on firewood and charcoal drives local deforestation, soil erosion, and hazardous indoor PM2.5 smoke for families.
+            </p>
+            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '0.88rem', color: '#475569', display: 'flex', flexDirection: 'column', gap: '6px', lineHeight: 1.5 }}>
+              <li><strong>Electric Induction &amp; LPG:</strong> Solar-powered induction stoves and PMUY LPG eliminate firewood harvesting.</li>
+              <li><strong>Healthy Homes:</strong> Zero indoor soot and toxic smoke improves family respiratory health.</li>
+            </ul>
+          </div>
+
+          <button type="button" onClick={() => onNavigate('practices')} className="btn-primary focus-ring touch-target" style={{ padding: '10px 16px', fontSize: '0.88rem' }}>
+            <span>Start Clean Energy Checklist</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
         </section>
       </div>
-
-      <section className="grid-reveal" style={{ backgroundColor: '#FFFFFF', border: '1px solid #E2E8F0', borderRadius: '16px', padding: '24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-          <Zap size={18} color="#DC2626" aria-hidden="true" />
-          <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#0F172A' }}>
-            Recent Logged Outages ({outages.length})
-          </h2>
-        </div>
-        {outages.length === 0 ? (
-          <p style={{ margin: 0, fontSize: '0.9rem', color: '#475569' }}>No ward outages logged yet.</p>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '10px' }}>
-            {outages.map((o) => (
-              <div key={o.id} style={{ padding: '12px', borderRadius: '10px', border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' }}>
-                <div style={{ fontWeight: 700, color: '#0F172A', fontSize: '0.9rem' }}>{o.ward_name}</div>
-                <div style={{ fontSize: '0.8rem', color: '#475569', marginTop: '2px' }}>
-                  {o.duration_minutes} mins • Backup: {o.backup_used}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
     </div>
   );
 }

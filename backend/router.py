@@ -5,6 +5,7 @@ Zero external server dependencies. Serves complete RESTful API contract.
 """
 
 import json
+import os
 import re
 import urllib.parse
 from datetime import datetime
@@ -92,9 +93,18 @@ def handle_api_request(method: str, path: str, query: dict, body: dict, headers:
         password = body.get("password", "")
         preferred_lang = body.get("preferred_lang", "en").strip()
         community_area = body.get("community_area", "Bangalore North").strip()
+        requested_role = body.get("role", "member").strip().lower()
+        admin_code = body.get("admin_code", "").strip()
 
         if not name or not email or len(password) < 6:
             return 422, {"detail": "Name, valid email, and minimum 6-character password are required"}
+
+        assigned_role = "member"
+        if requested_role == "coordinator":
+            expected_code = os.environ.get("ADMIN_ACCESS_CODE", "CREAM-ADMIN-2025").strip()
+            if not expected_code or admin_code != expected_code:
+                return 403, {"detail": "Invalid Admin / Coordinator access code"}
+            assigned_role = "coordinator"
 
         conn = get_db()
         cur = conn.cursor()
@@ -102,12 +112,12 @@ def handle_api_request(method: str, path: str, query: dict, body: dict, headers:
             pwd_hash = hash_password(password)
             cur.execute("""
                 INSERT INTO users (name, email, password_hash, role, preferred_lang, community_area)
-                VALUES (?, ?, ?, 'member', ?, ?)
-            """, (name, email, pwd_hash, preferred_lang, community_area))
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (name, email, pwd_hash, assigned_role, preferred_lang, community_area))
             user_id = cur.lastrowid
             conn.commit()
             
-            token = create_jwt_token({"sub": user_id, "role": "member", "email": email})
+            token = create_jwt_token({"sub": user_id, "role": assigned_role, "email": email})
             return 201, {
                 "access_token": token,
                 "token_type": "bearer",
@@ -115,7 +125,7 @@ def handle_api_request(method: str, path: str, query: dict, body: dict, headers:
                     "id": user_id,
                     "name": name,
                     "email": email,
-                    "role": "member",
+                    "role": assigned_role,
                     "preferred_lang": preferred_lang,
                     "community_area": community_area
                 }
@@ -461,6 +471,9 @@ def handle_api_request(method: str, path: str, query: dict, body: dict, headers:
             return 200, {"surveys": rows}
 
         if method == "POST":
+            user = get_auth_user(headers)
+            if not user:
+                return 401, {"detail": "Sign in required to submit a citizen field survey"}
             ward_name = body.get("ward_name", "").strip()
             fuel = body.get("primary_cooking_fuel", "").strip()
             solar = body.get("rooftop_solar_status", "").strip()
@@ -494,6 +507,9 @@ def handle_api_request(method: str, path: str, query: dict, body: dict, headers:
             return 200, {"outages": rows}
 
         if method == "POST":
+            user = get_auth_user(headers)
+            if not user:
+                return 401, {"detail": "Sign in required to report a ward power outage"}
             ward_name = body.get("ward_name", "").strip()
             duration = int(body.get("duration_minutes") or 0)
             voltage = body.get("voltage_issue", "None").strip()
@@ -514,6 +530,134 @@ def handle_api_request(method: str, path: str, query: dict, body: dict, headers:
             conn.commit()
             conn.close()
             return 201, {"id": oid, "ward_name": ward_name}
+
+    # --- Admin / Coordinator Control Center APIs ---
+    if path.startswith("/api/admin"):
+        user = get_auth_user(headers)
+        if not user:
+            return 401, {"detail": "Authentication required"}
+        if user["role"] != "coordinator":
+            return 403, {"detail": "Forbidden: Admin / Coordinator access required"}
+
+        if method == "GET" and path == "/api/admin/overview":
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("""
+                SELECT u.id, u.name, u.email, u.role, u.preferred_lang, u.community_area, u.created_at,
+                       (SELECT COUNT(*) FROM checklist_progress cp WHERE cp.user_id = u.id AND cp.completed = 1) AS habits_count,
+                       (SELECT COUNT(*) FROM pledges p WHERE p.user_id = u.id) AS pledges_count
+                FROM users u
+                ORDER BY u.created_at DESC
+            """)
+            users = [dict(r) for r in cur.fetchall()]
+            cur.execute("""
+                SELECT p.*, u.name AS user_name
+                FROM pledges p
+                JOIN users u ON p.user_id = u.id
+                ORDER BY p.created_at DESC
+            """)
+            pledges = [dict(r) for r in cur.fetchall()]
+            cur.execute("SELECT * FROM citizen_surveys ORDER BY created_at DESC LIMIT 50")
+            surveys = [dict(r) for r in cur.fetchall()]
+            cur.execute("SELECT * FROM grid_outages ORDER BY created_at DESC LIMIT 50")
+            outages = [dict(r) for r in cur.fetchall()]
+            conn.close()
+            return 200, {
+                "users": users,
+                "pledges": pledges,
+                "surveys": surveys,
+                "outages": outages,
+                "survey_count": len(surveys),
+                "outage_count": len(outages),
+            }
+
+        m_role = re.match(r"^/api/admin/users/(\d+)/role$", path)
+        if method == "PATCH" and m_role:
+            target_uid = int(m_role.group(1))
+            new_role = body.get("role", "").strip().lower()
+            if new_role not in ("member", "coordinator"):
+                return 422, {"detail": "Role must be 'member' or 'coordinator'"}
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("UPDATE users SET role = ? WHERE id = ?", (new_role, target_uid))
+            conn.commit()
+            conn.close()
+            return 200, {"id": target_uid, "role": new_role}
+
+        m_user_del = re.match(r"^/api/admin/users/(\d+)$", path)
+        if method == "DELETE" and m_user_del:
+            target_uid = int(m_user_del.group(1))
+            if target_uid == user["id"]:
+                return 422, {"detail": "Cannot delete your own active admin account"}
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM users WHERE id = ?", (target_uid,))
+            conn.commit()
+            conn.close()
+            return 200, {"deleted_user_id": target_uid}
+
+        m_pledge_status = re.match(r"^/api/admin/pledges/(\d+)/status$", path)
+        if method == "PATCH" and m_pledge_status:
+            pledge_id = int(m_pledge_status.group(1))
+            new_status = body.get("status", "").strip().lower()
+            if new_status not in ("planned", "in_progress", "adopted"):
+                return 422, {"detail": "Status must be planned, in_progress, or adopted"}
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("UPDATE pledges SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?", (new_status, pledge_id))
+            conn.commit()
+            conn.close()
+            return 200, {"id": pledge_id, "status": new_status}
+
+        m_pledge_del = re.match(r"^/api/admin/pledges/(\d+)$", path)
+        if method == "DELETE" and m_pledge_del:
+            pledge_id = int(m_pledge_del.group(1))
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM pledges WHERE id = ?", (pledge_id,))
+            conn.commit()
+            conn.close()
+            return 200, {"deleted_pledge_id": pledge_id}
+
+        m_survey_del = re.match(r"^/api/admin/surveys/(\d+)$", path)
+        if method == "DELETE" and m_survey_del:
+            sid = int(m_survey_del.group(1))
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM citizen_surveys WHERE id = ?", (sid,))
+            conn.commit()
+            conn.close()
+            return 200, {"deleted_survey_id": sid}
+
+        m_outage_del = re.match(r"^/api/admin/outages/(\d+)$", path)
+        if method == "DELETE" and m_outage_del:
+            oid = int(m_outage_del.group(1))
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM grid_outages WHERE id = ?", (oid,))
+            conn.commit()
+            conn.close()
+            return 200, {"deleted_outage_id": oid}
+
+        m_drive = re.match(r"^/api/admin/drives/(\d+)$", path)
+        if method == "DELETE" and m_drive:
+            drive_id = int(m_drive.group(1))
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM community_drives WHERE id = ?", (drive_id,))
+            conn.commit()
+            conn.close()
+            return 200, {"deleted_drive_id": drive_id}
+
+        m_notice = re.match(r"^/api/admin/notices/(\d+)$", path)
+        if method == "DELETE" and m_notice:
+            notice_id = int(m_notice.group(1))
+            conn = get_db()
+            cur = conn.cursor()
+            cur.execute("DELETE FROM community_notices WHERE id = ?", (notice_id,))
+            conn.commit()
+            conn.close()
+            return 200, {"deleted_notice_id": notice_id}
 
     return 404, {"detail": f"Route {method} {path} not found"}
 
