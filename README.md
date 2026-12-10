@@ -8,7 +8,7 @@
 [![Build Status](https://img.shields.io/badge/Frontend-Vite%20%2B%20React-61DAFB.svg)](frontend/)
 [![Backend](https://img.shields.io/badge/Backend-FastAPI%20%2B%20Uvicorn-009688.svg)](backend/main.py)
 [![Database](https://img.shields.io/badge/Database-SQLite%20(Normalized)-003B57.svg)](backend/database.py)
-[![Tests](https://img.shields.io/badge/Verification%20Suite-10%2F10%20Passing%20(100%25)-success.svg)](backend/tests/test_api.py)
+[![Tests](https://img.shields.io/badge/Verification%20Suite-13%2F13%20Passing%20(100%25)-success.svg)](backend/tests/test_api.py)
 
 ---
 
@@ -250,47 +250,56 @@ Open your browser and navigate to: **`http://localhost:5173`**
 ```
 ├── backend/
 │   ├── main.py                   # FastAPI ASGI entrypoint & CORS/lifespan setup (port 8000)
-│   ├── open_apis.py              # Zero-key Open-Meteo, NASA POWER & World Bank API integrations
+│   ├── open_apis.py              # Zero-key Open-Meteo, World Bank & OpenStreetMap API integrations
 │   ├── ai_advisor.py             # Groq LLM integration & Indic speech loop suppressor
-│   ├── database.py               # SQLite schema setup, migrations, and CRUD handlers
+│   ├── database.py               # SQLite schema setup (8 tables), migrations, and CRUD handlers
 │   ├── router.py                 # REST API router & endpoint handlers
 │   ├── security.py               # PBKDF2-SHA256 hashing and HMAC-SHA256 JWT sessions
 │   ├── data/
 │   │   └── cream.db              # Active SQLite database (PRAGMA foreign_keys = ON)
 │   └── tests/
-│       └── test_api.py           # 10 automated test suites with 100% pass verification
-├── docs/                         # Brainstorming & design review documentation
+│       └── test_api.py           # 13 automated verification tests with 100% pass rate
 ├── frontend/
 │   ├── index.html                # Single-page application entry HTML
-│   ├── package.json              # React 18 & Lucide icons dependency definitions
-│   ├── vite.config.js            # Vite bundler configuration with polling watch support
+│   ├── package.json              # React 18, Vite 6, GSAP & Lucide icons dependencies
+│   ├── vite.config.js            # Vite bundler configuration with /api proxy
 │   └── src/
-│       ├── App.jsx               # Root application router and auth context
+│       ├── App.jsx               # Root application router, React.lazy code splitting & auth
 │       ├── index.css             # Design system tokens, micro-interactions, responsive CSS
 │       ├── main.jsx              # React DOM mounting
 │       ├── components/
 │       │   ├── AuthModal.jsx             # Citizen sign-in & registration dialog
-│       │   ├── Header.jsx                # Brand strip, academic context, language picker
+│       │   ├── BrandLogo.jsx             # Custom geometric brand emblem
+│       │   ├── EnergyHubShowcase.jsx     # Interactive SDG 7, 11 & 15 clean-energy explorer
+│       │   ├── Header.jsx                # Brand strip & 10-language picker
 │       │   ├── ImpactStrip.jsx           # Live civic impact statistics strip
-│       │   ├── Navbar.jsx                # Responsive navbar & scrollbar-free dropdown
-│       │   └── VoiceAssistantModal.jsx   # Multilingual AI Clean Energy Voice Assistant
+│       │   ├── Navbar.jsx                # Responsive navbar & grouped dropdowns
+│       │   ├── OpenDataPulse.jsx         # Live Open-Meteo solar/PM2.5 & World Bank SDG panel
+│       │   └── VoiceAssistantModal.jsx   # Multilingual Clean Energy Voice Assistant
 │       ├── i18n/
 │       │   ├── languages.js              # Supported languages configuration
 │       │   ├── schemesI18n.js            # 10-language dictionary for Schemes & Subsidies
 │       │   ├── voiceScripts.js           # Regional phonetic prompts
 │       │   └── locales/                  # 10 JSON dictionaries (en, kn, hi, ta, te, ml, mr, bn, gu, ur)
 │       └── pages/
-│           ├── AwarenessView.jsx (Home)  # Renewable energy guides & technology explainers
+│           ├── HomeView.jsx              # Portal overview, live SQLite pulse & open telemetry
+│           ├── AuthView.jsx              # Unified citizen & coordinator sign-in/registration
 │           ├── EstimatorView.jsx         # Stateless CEA 0.82 impact calculator
+│           ├── BiogasHubView.jsx         # Wet-waste digester & compost yield estimator
+│           ├── RecyclingView.jsx         # Solar & battery e-waste buyback estimator
 │           ├── SchemesView.jsx           # Live subsidy calculator & PM Surya Ghar catalog
+│           ├── ArticlesView.jsx          # Curated gov & non-gov Knowledge Hub blogs
 │           ├── PracticesView.jsx         # Habit checklists & public citizen pledges
+│           ├── SurveyView.jsx            # Persistent SQLite citizen field survey
+│           ├── CertificateView.jsx       # Printable verified Green Citizen Certificate
 │           ├── CommunityView.jsx         # Community drives, workshops & civic notices
-│           └── ComingSoonView.jsx        # Stage 5 engineering blueprints for 10 modules
-├── project review-1/             # Phase 1 presentation deck & synopsis
-├── project review-2/             # Phase 2 system architecture & design documents
+│           ├── WardMapView.jsx           # OpenStreetMap ward & active drive lookup
+│           └── DashboardView.jsx         # Admin & Coordinator control center + CSV export
 ├── .env.example                  # Environment variable configuration template
 ├── .gitignore                    # Version control exclusion rules
+├── cli.py                        # Project CLI helper
 ├── community_project.md          # VTU 1BCP308 official syllabus & evaluation rubrics
+├── requirements.txt              # Python backend dependencies
 └── README.md                     # Comprehensive project documentation
 ```
 
@@ -309,12 +318,15 @@ The project maintains an automated test suite ([backend/tests/test_api.py](backe
 8. Rejection of unapproved habit keys with `422 Unprocessable`
 9. Citizen pledge creation and public wall listing
 10. Role-Based Access Control (RBAC): Strict `403 Forbidden` enforcement when non-coordinators attempt to create community drives.
+11. Admin RBAC: `GET /api/admin/overview` strictly blocks non-coordinators with `403 Forbidden`.
+12. Community notices listing (`GET /api/community/notices`).
+13. Citizen field survey submission & SQLite persistence (`POST` & `GET /api/community/surveys`).
 
 To run tests:
 ```bash
 PYTHONPATH=. python3 backend/tests/test_api.py
 ```
-**Result:** `ALL 10 VERIFICATION TESTS PASSED SUCCESSFULLY! (100% SUCCESS RATE)`
+**Result:** `ALL 13 VERIFICATION TESTS PASSED SUCCESSFULLY! (100% SUCCESS RATE)`
 
 ---
 
@@ -322,15 +334,13 @@ PYTHONPATH=. python3 backend/tests/test_api.py
 
 | Phase / Review | Syllabus Output & Rubrics | C.R.E.A.M. Project Deliverable |
 | :---: | :--- | :--- |
-| **CIE Review 1** | Problem identification, baseline community survey & literature review | Completed presentation deck (`project review-1/`) and baseline analysis |
-| **CIE Review 2** | System architecture, ER diagrams, data flow contracts, and working prototype | Full architecture docs (`project review-2/`), live prototype, and REST API |
-| **Stage 5 / SEE**| Field demonstration, civic stakeholder adoption & final report | Multilingual portal, live subsidy calculator, AI voice assistant, and 100% verified test suite |
+| **CIE Review 1** | Problem identification, baseline community survey & literature review | Completed presentation deck and baseline analysis |
+| **CIE Review 2** | System architecture, ER diagrams, data flow contracts, and working prototype | Full architecture design, live prototype, and REST API |
+| **Stage 5 / SEE**| Field demonstration, civic stakeholder adoption & final report | Multilingual portal, live subsidy calculator, voice assistant, and 100% verified test suite |
 
 ---
 
 ## License & Academic Citation
 
-Developed at **CMR Institute of Technology (CMRIT), Bengaluru** as an academic societal project under **Visvesvaraya Technological University (VTU), Belagavi** for Course **1BCP308 (Community / Societal Project)**, Scheme 2025. 
-
-For academic inquiries or societal deployment partnerships, refer to the project documentation in [docs/](docs/) and [project review-2/](project%20review-2/)..
+Developed at **CMR Institute of Technology (CMRIT), Bengaluru** as an academic societal project under **Visvesvaraya Technological University (VTU), Belagavi** for Course **1BCP308 (Community / Societal Project)**, Scheme 2025.
 
