@@ -136,3 +136,13 @@ ehthumbs_vista.db
 !.vscode/extensions.json
 .history/
 
+# ------------------------------------------------------------------------------
+# 7. Project Documentation, Agent Configs & Academic Review Folders
+# ------------------------------------------------------------------------------
+.agents/
+docs/
+project review-1/
+project review-2/
+project review-3/
+project review*/
+
