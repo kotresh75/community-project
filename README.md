@@ -330,16 +330,6 @@ PYTHONPATH=. python3 backend/tests/test_api.py
 
 ---
 
-## VTU Evaluation Rubrics & TLP Roadmap
-
-| Phase / Review | Syllabus Output & Rubrics | C.R.E.A.M. Project Deliverable |
-| :---: | :--- | :--- |
-| **CIE Review 1** | Problem identification, baseline community survey & literature review | Completed presentation deck and baseline analysis |
-| **CIE Review 2** | System architecture, ER diagrams, data flow contracts, and working prototype | Full architecture design, live prototype, and REST API |
-| **Stage 5 / SEE**| Field demonstration, civic stakeholder adoption & final report | Multilingual portal, live subsidy calculator, voice assistant, and 100% verified test suite |
-
----
-
 ## License & Academic Citation
 
 Developed at **CMR Institute of Technology (CMRIT), Bengaluru** as an academic societal project under **Visvesvaraya Technological University (VTU), Belagavi** for Course **1BCP308 (Community / Societal Project)**, Scheme 2025.
