@@ -14,7 +14,8 @@
 
 ## Academic Context & Course Alignment
 
-* **Institution:** Visvesvaraya Technological University (VTU), Belagavi, Karnataka
+* **College:** CMR Institute of Technology (CMRIT), Bengaluru, Karnataka
+* **University:** Visvesvaraya Technological University (VTU), Belagavi, Karnataka
 * **Course Code:** `1BCP308` — Community Project / Societal Project (Project-Based Learning)
 * **Scheme & Semester:** Scheme 2025, Semester 3 (AEC / SDC)
 * **Course Credits & Marks:** 1 Credit | 50 Marks CIE + 50 Marks SEE (Total: 100 Marks)
@@ -329,7 +330,7 @@ PYTHONPATH=. python3 backend/tests/test_api.py
 
 ## License & Academic Citation
 
-Developed as an academic societal project under **Visvesvaraya Technological University (VTU), Belagavi** for Course **1BCP308 (Community / Societal Project)**, Scheme 2025. 
+Developed at **CMR Institute of Technology (CMRIT), Bengaluru** as an academic societal project under **Visvesvaraya Technological University (VTU), Belagavi** for Course **1BCP308 (Community / Societal Project)**, Scheme 2025. 
 
 For academic inquiries or societal deployment partnerships, refer to the project documentation in [docs/](docs/) and [project review-2/](project%20review-2/)..
 
